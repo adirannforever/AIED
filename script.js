@@ -77,82 +77,53 @@ for (const [id, errorId] of [['param-x0', 'error-x0'], ['param-xf', 'error-xf'],
 }
 
 // ==========================================================
-// 2. SISTEMA DE MEMORIA Y CAMBIO DE MÓDULOS
+// 2. CAMBIO DE MÓDULOS
 // ==========================================================
+const metodos = ['Euler', 'Heun', 'RK4'];
 let moduloActual = 'Euler';
+let temporizadorGrafica = null;
 
-const memoriaModulos = {
-    'Euler': { input: '', consola: '// Los resultados y fórmulas aparecerán en este panel...', x0: '', xf: '', y0: '', h: '' },
-    'Heun': { input: '', consola: '// Los resultados y fórmulas aparecerán en este panel...', x0: '', xf: '', y0: '', h: '' },
-    'RK4': { input: '', consola: '// Los resultados y fórmulas aparecerán en este panel...', x0: '', xf: '', y0: '', h: '' },
-    'Satelite': { input: '', consola: '// Los resultados y fórmulas aparecerán en este panel...' },
-    'Virus': { input: '', consola: '// Los resultados y fórmulas aparecerán en este panel...' },
-    'Circuito': { input: '', consola: '// Los resultados y fórmulas aparecerán en este panel...' }
-};
+function limpiarResultados() {
+    window.clearTimeout(temporizadorGrafica);
+    document.getElementById('result-summary').replaceChildren();
+    document.getElementById('result-table-body').replaceChildren();
+    chartInstancia?.destroy();
+    chartInstancia = null;
+    cajonGrafica.classList.remove('abierto');
+    cajonGrafica.style.display = 'none';
+}
 
+// The problem (expression and parameters) is shared by every method;
+// only the results belong to the selected one.
 function cambiarModulo(nombre) {
-    // 1. Guardar datos de la pestaña actual
-    memoriaModulos[moduloActual].input = inputPrincipal.value;
-    memoriaModulos[moduloActual].consola = textoConsola.textContent;
-
-    if (['Euler', 'Heun', 'RK4'].includes(moduloActual)) {
-        memoriaModulos[moduloActual].x0 = document.getElementById('param-x0').value;
-        memoriaModulos[moduloActual].xf = document.getElementById('param-xf').value;
-        memoriaModulos[moduloActual].y0 = document.getElementById('param-y0').value;
-        memoriaModulos[moduloActual].h = document.getElementById('param-h').value;
-    }
-
-    // 2. Ocultar menús flotantes y gráficas al cambiar de pestaña para mantener limpio
-    if (cuadroOpcionesMetodo) cuadroOpcionesMetodo.classList.remove('mostrar');
-    if (cajonGrafica) {
-        cajonGrafica.classList.remove('abierto');
-        setTimeout(() => { cajonGrafica.style.display = 'none'; }, 400); // Se oculta tras la animación
-    }
-
-    // 3. Cambiar nombre y actualizar UI
     moduloActual = nombre;
-    tituloModulo.innerText = "Módulo: " + nombre;
-
-    if (['Euler', 'Heun', 'RK4'].includes(nombre)) {
-        if (panelParametrosEdo) panelParametrosEdo.style.display = 'flex';
-    } else {
-        if (panelParametrosEdo) panelParametrosEdo.style.display = 'none';
-    }
-
-    // 4. Restaurar datos de la nueva pestaña
-    inputPrincipal.value = memoriaModulos[moduloActual].input;
-    textoConsola.textContent = memoriaModulos[moduloActual].consola;
-
-    if (['Euler', 'Heun', 'RK4'].includes(nombre)) {
-        document.getElementById('param-x0').value = memoriaModulos[moduloActual].x0;
-        document.getElementById('param-xf').value = memoriaModulos[moduloActual].xf;
-        document.getElementById('param-y0').value = memoriaModulos[moduloActual].y0;
-        document.getElementById('param-h').value = memoriaModulos[moduloActual].h;
-    }
-
+    tituloModulo.textContent = `Módulo: ${nombre}`;
+    limpiarResultados();
+    const esMetodo = metodos.includes(nombre);
+    panelParametrosEdo.style.display = esMetodo ? 'flex' : 'none';
+    textoConsola.textContent = esMetodo
+        ? `Método ${nombre}. Presiona RESOLVER para calcular.`
+        : `El módulo ${nombre} aún no tiene un núcleo numérico conectado.`;
     document.querySelectorAll('.nav-btn').forEach(btn => {
-        btn.classList.remove('active');
-        if (btn.getAttribute('onclick').includes(nombre)) btn.classList.add('active');
+        btn.classList.toggle('active', btn.dataset.module === nombre);
     });
 }
 
-// Inicialización de la pantalla al cargar
-window.addEventListener('load', () => {
-    if (['Euler', 'Heun', 'RK4'].includes(moduloActual)) {
-        if (panelParametrosEdo) panelParametrosEdo.style.display = 'flex';
-    } else {
-        if (panelParametrosEdo) panelParametrosEdo.style.display = 'none';
-    }
-    // Esconder el cajón de la gráfica desde el principio
-    if (cajonGrafica) cajonGrafica.style.display = 'none';
+document.querySelectorAll('.nav-btn').forEach(btn => {
+    btn.addEventListener('click', () => cambiarModulo(btn.dataset.module));
 });
+
+window.addEventListener('load', () => { cajonGrafica.style.display = 'none'; });
 
 // ==========================================================
 // 3. INTERACCIONES BÁSICAS (Teclados y Menús)
 // ==========================================================
-function insertar(valor) { inputPrincipal.value += valor; inputPrincipal.focus(); }
-function borrarUltimo() { inputPrincipal.value = inputPrincipal.value.slice(0, -1); inputPrincipal.focus(); }
-function limpiarTodo() { inputPrincipal.value = ''; inputPrincipal.focus(); }
+document.querySelectorAll('[data-insert]').forEach(tecla => {
+    tecla.addEventListener('click', () => {
+        inputPrincipal.value += tecla.dataset.insert;
+        inputPrincipal.focus();
+    });
+});
 
 btnAlternar.addEventListener('click', () => {
     vistaMetodos.classList.toggle('active'); vistaModelos.classList.toggle('active');
@@ -299,7 +270,7 @@ function ejecutarVarianteSimulada() {
             cuadroOpcionesMetodo.classList.remove('mostrar');
             cajonGrafica.style.display = 'flex';
             generarGraficaReal(result, moduloActual);
-            window.setTimeout(() => { cajonGrafica.classList.add('abierto'); }, 100);
+            temporizadorGrafica = window.setTimeout(() => { cajonGrafica.classList.add('abierto'); }, 100);
             showToast('Cálculo completado correctamente.', 'success');
         } catch (error) {
             textoConsola.textContent = `Error: ${error.message}`;

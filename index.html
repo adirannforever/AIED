@@ -35,14 +35,14 @@
 
         <div class="botones-modulos">
             <div id="vista-metodos" class="grupo-botones active">
-                <button class="nav-btn active" onclick="cambiarModulo('Euler')">Euler</button>
-                <button class="nav-btn" onclick="cambiarModulo('Heun')">Heun</button>
-                <button class="nav-btn" onclick="cambiarModulo('RK4')">RK4</button>
+                <button class="nav-btn active" type="button" data-module="Euler">Euler</button>
+                <button class="nav-btn" type="button" data-module="Heun">Heun</button>
+                <button class="nav-btn" type="button" data-module="RK4">RK4</button>
             </div>
             <div id="vista-modelos" class="grupo-botones">
-                <button class="nav-btn" onclick="cambiarModulo('Satelite')">Satélite</button>
-                <button class="nav-btn" onclick="cambiarModulo('Virus')">Virus</button>
-                <button class="nav-btn" onclick="cambiarModulo('Circuito')">Circuito</button>
+                <button class="nav-btn" type="button" data-module="Satelite">Satélite</button>
+                <button class="nav-btn" type="button" data-module="Virus">Virus</button>
+                <button class="nav-btn" type="button" data-module="Circuito">Circuito</button>
             </div>
         </div>
     </nav>
@@ -53,7 +53,7 @@
             <h3 data-i18n="tituloEntrada">Entrada</h3>
             
             <div class="field-group" id="expression-group">
-                <label for="input-principal">Ecuación diferencial dy/dx = f(t, y)</label>
+                <label for="input-principal">Ecuación diferencial dy/dt = f(t, y)</label>
                 <div class="input-contenedor">
                     <input type="text" id="input-principal" value="y" placeholder="Ejemplo: y, t + y, -2*y" aria-describedby="expression-error" autofocus>
                 </div>
@@ -93,22 +93,18 @@
                         <span class="tab-titulo">Básico / Avanzado</span>
                     </div>
                     <div class="teclado-grid">
-                        <button onclick="insertar('x')"><i>x</i></button>
-                        <button onclick="insertar('y')"><i>y</i></button>
-                        <button onclick="insertar('π')">π</button>
-                        <button onclick="insertar('e')"><i>e</i></button>
-                        <button onclick="insertar('^2')">□²</button>
-                        <button onclick="insertar('^')">□ⁿ</button>
-                        <button onclick="insertar('sqrt(')">√□</button>
-                        <button onclick="insertar('|')">|□|</button>
-                        <button onclick="insertar('<')">&lt;</button>
-                        <button onclick="insertar('>')">&gt;</button>
-                        <button onclick="insertar('‾')">□̅</button>
-                        <button onclick="insertar('/')">□/□</button>
-                        <button onclick="insertar('ans')">ans</button>
-                        <button onclick="insertar(',')">,</button>
-                        <button onclick="insertar('(')">(</button>
-                        <button onclick="insertar(')')">)</button>
+                        <button type="button" data-insert="t"><i>t</i></button>
+                        <button type="button" data-insert="x"><i>x</i></button>
+                        <button type="button" data-insert="y"><i>y</i></button>
+                        <button type="button" data-insert="π">π</button>
+                        <button type="button" data-insert="e"><i>e</i></button>
+                        <button type="button" data-insert="^2">□²</button>
+                        <button type="button" data-insert="^">□ⁿ</button>
+                        <button type="button" data-insert="sqrt(">√□</button>
+                        <button type="button" data-insert="abs(">|□|</button>
+                        <button type="button" data-insert="/">□/□</button>
+                        <button type="button" data-insert="(">(</button>
+                        <button type="button" data-insert=")">)</button>
                     </div>
                 </div>
 
@@ -118,51 +114,19 @@
                         <span class="tab-titulo">Funciones Especiales</span>
                     </div>
                     <div class="teclado-grid" style="grid-template-columns: repeat(3, 1fr);">
-                        <button onclick="insertar('sen(')">sen</button>
-                        <button onclick="insertar('cos(')">cos</button>
-                        <button onclick="insertar('tg(')">tg</button>
+                        <button type="button" data-insert="sen(">sen</button>
+                        <button type="button" data-insert="cos(">cos</button>
+                        <button type="button" data-insert="tg(">tg</button>
 
-                        <button onclick="insertar('sen⁻¹(')">sen⁻¹</button>
-                        <button onclick="insertar('cos⁻¹(')">cos⁻¹</button>
-                        <button onclick="insertar('tg⁻¹(')">tg⁻¹</button>
 
-                        <button onclick="insertar('ln(')">ln</button>
-                        <button onclick="insertar('log10(')">log₁₀</button>
-                        <button onclick="insertar('log(')">log□</button>
+                        <button type="button" data-insert="ln(">ln</button>
+                        <button type="button" data-insert="log10(">log₁₀</button>
 
-                        <button onclick="insertar('e^')">e^□</button>
-                        <button onclick="insertar('10^')">10^□</button>
-                        <button onclick="insertar('root(')">ⁿ√□</button>
+                        <button type="button" data-insert="e^">e^□</button>
+                        <button type="button" data-insert="10^">10^□</button>
                     </div>
                 </div>
 
-                <div class="teclado-matematico">
-                    <div class="teclado-tabs">
-                        <button class="tab-btn-circular active">ABC</button>
-                        <span class="tab-titulo">Variables y Parámetros</span>
-                    </div>
-                    <div class="teclado-grid">
-                        <button onclick="insertar('t')"><i>t</i></button>
-                        <button onclick="insertar('k')"><i>k</i></button>
-                        <button onclick="insertar('a')"><i>a</i></button>
-                        <button onclick="insertar('b')"><i>b</i></button>
-
-                        <button onclick="insertar('α')">α</button>
-                        <button onclick="insertar('β')">β</button>
-                        <button onclick="insertar('γ')">γ</button>
-                        <button onclick="insertar('θ')">θ</button>
-
-                        <button onclick="insertar('R')"><i>R</i></button>
-                        <button onclick="insertar('L')"><i>L</i></button>
-                        <button onclick="insertar('C')"><i>C</i></button>
-                        <button onclick="insertar('V')"><i>V</i></button>
-
-                        <button onclick="insertar('I')"><i>I</i></button>
-                        <button onclick="insertar('m')"><i>m</i></button>
-                        <button onclick="insertar('v')"><i>v</i></button>
-                        <button onclick="insertar('G')"><i>G</i></button>
-                    </div>
-                </div>
 
             </div> 
             
