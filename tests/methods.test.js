@@ -1,9 +1,9 @@
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
-import { solveEuler } from '../src/core/methods/euler.js';
-import { solveHeun } from '../src/core/methods/heun.js';
-import { solveRK4 } from '../src/core/methods/rk4.js';
-import { observedOrder, globalError } from '../src/core/error.js';
+import { solveEuler } from '../src/core/methods/euler.ts';
+import { solveHeun } from '../src/core/methods/heun.ts';
+import { solveRK4 } from '../src/core/methods/rk4.ts';
+import { observedOrder, globalError } from '../src/core/error.ts';
 
 const methods = [solveEuler, solveHeun, solveRK4];
 const exponential = (t) => Math.exp(t);

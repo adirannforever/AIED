@@ -1,4 +1,6 @@
-export function validateProblem(f, problem, options = {}) {
+import type { Derivative, Problem, SolveOptions } from './types.ts';
+
+export function validateProblem(f: Derivative, problem: Problem, options: SolveOptions = {}): Problem {
     if (typeof f !== 'function') throw new TypeError('f debe ser una función.');
     if (!problem || typeof problem !== 'object') throw new TypeError('El problema debe ser un objeto.');
     const { t0, y0, tEnd, h } = problem;
@@ -11,9 +13,9 @@ export function validateProblem(f, problem, options = {}) {
     return { t0, y0, tEnd, h };
 }
 
-export function prepareSteps(t0, y0, tEnd, h) {
-    const t = [];
-    const y = [];
+export function prepareSteps(t0: number, y0: number, tEnd: number, h: number): { t: number[]; y: number[] } {
+    const t: number[] = [];
+    const y: number[] = [];
     t.push(t0);
     y.push(y0);
     let currentT = t0;

@@ -6,21 +6,20 @@
 
 ## Cómo ejecutarlo
 
-No se puede abrir `index.html` con doble clic; hay que servir la carpeta:
+Requiere Node 22.12 o superior.
 
 ```bash
-npx serve .
-# o
-python -m http.server 4173
+npm install
+npm run dev      # servidor de desarrollo
+npm run build    # genera el sitio en dist/
 ```
 
 La gráfica usa Chart.js desde un CDN, así que requiere internet.
 
-## Pruebas
+## Comprobaciones
 
 ```bash
-npm test       # núcleo numérico y parser
-npm run lint   # revisión de sintaxis
+npm run check    # tipos, lint, pruebas y build
 ```
 
 ## Estado

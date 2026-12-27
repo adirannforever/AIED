@@ -1,7 +1,7 @@
-import { createExpression } from './src/core/parser/parser.js';
-import { solveEuler } from './src/core/methods/euler.js';
-import { solveHeun } from './src/core/methods/heun.js';
-import { solveRK4 } from './src/core/methods/rk4.js';
+import { createExpression } from './src/core/parser/parser.ts';
+import { solveEuler } from './src/core/methods/euler.ts';
+import { solveHeun } from './src/core/methods/heun.ts';
+import { solveRK4 } from './src/core/methods/rk4.ts';
 
 // ==========================================================
 // 1. REFERENCIAS A ELEMENTOS DE LA INTERFAZ
@@ -216,8 +216,7 @@ function resolverProblema() {
             if (!expression) throw Object.assign(new Error('Ingresa una ecuación como y para resolver y\' = y.'), { field: 'expression' });
             if (![x0, xf, y0, h].every(Number.isFinite)) throw Object.assign(new Error('Completa t0, tf, y0 y h con números válidos.'), { field: 'parameters' });
 
-            const evaluate = createExpression(expression);
-            const f = (t, y) => evaluate(t, y);
+            const f = createExpression(expression);
             let result;
             if (moduloActual === 'Euler') result = solveEuler(f, { t0: x0, y0, tEnd: xf, h });
             else if (moduloActual === 'Heun') result = solveHeun(f, { t0: x0, y0, tEnd: xf, h });

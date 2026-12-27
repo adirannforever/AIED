@@ -1,6 +1,6 @@
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
-import { createExpression, ExpressionError } from '../src/core/parser/parser.js';
+import { createExpression, ExpressionError } from '../src/core/parser/parser.ts';
 
 test('evaluates arithmetic, variables and precedence', () => {
     const expression = createExpression('t^2 + 2*y + sin(pi/2)');
@@ -28,4 +28,10 @@ test('rejects unknown symbols and malicious JavaScript', () => {
 test('reports division by zero and empty expressions', () => {
     assert.throws(() => createExpression('1/0')(0, 0), ExpressionError);
     assert.throws(() => createExpression(''), ExpressionError);
+});
+
+test('does not treat object prototype names as functions', () => {
+    for (const source of ['constructor(1)', '__proto__(1)']) {
+        assert.throws(() => createExpression(source), ExpressionError);
+    }
 });

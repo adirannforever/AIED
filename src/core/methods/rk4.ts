@@ -1,14 +1,15 @@
-import { validateProblem, prepareSteps } from './validation.js';
+import { validateProblem, prepareSteps } from './validation.ts';
+import type { Derivative, Problem, SolveOptions, SolveResult, RK4Step } from './types.ts';
 
-export function solveRK4(f, problem, options = {}) {
+export function solveRK4(f: Derivative, problem: Problem, options: SolveOptions = {}): SolveResult<RK4Step> {
     const { t0, y0, tEnd, h } = validateProblem(f, problem, options);
     const { t, y } = prepareSteps(t0, y0, tEnd, h);
-    const steps = [];
+    const steps: RK4Step[] = [];
 
     for (let index = 0; index < t.length - 1; index += 1) {
-        const tN = t[index];
-        const tNext = t[index + 1];
-        const yN = y[index];
+        const tN = t[index]!;
+        const tNext = t[index + 1]!;
+        const yN = y[index]!;
         const stepH = tNext - tN;
         const k1 = f(tN, yN);
         const k2 = f(tN + stepH / 2, yN + stepH * k1 / 2);
