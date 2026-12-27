@@ -50,6 +50,7 @@ export function explicitRungeKutta({ id, name, order, c, a, b, divisor }: Tablea
 
                 const slope = yN.map((_value, k) => combine(b, stages, k) / divisor);
                 const yNext = yN.map((value, k) => value + stepH * slope[k]!);
+                if (!yNext.every(Number.isFinite)) throw new RangeError(`La solución divergió en t = ${tNext}; prueba un h más pequeño o un intervalo más corto.`);
                 steps.push({ index, t: tN, tNext, h: stepH, y: yN, yNext, stages, slope });
                 y.push(yNext);
             }

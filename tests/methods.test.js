@@ -79,3 +79,10 @@ test('maxSteps limits every method and can be raised', () => {
     const long = euler.solve(() => [0], { t0: 0, y0: [1], tEnd: 1_000_001, h: 1 }, { maxSteps: 2_000_000 });
     assert.equal(long.steps.length, 1_000_001);
 });
+
+test('stops with a readable error when the solution overflows', () => {
+    for (const method of methods) {
+        // f stays finite while the accumulated state does not.
+        assert.throws(() => method.solve(() => [1e308], { t0: 0, y0: [1e308], tEnd: 3, h: 1 }), /divergió/);
+    }
+});
