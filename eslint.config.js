@@ -1,11 +1,17 @@
 import js from '@eslint/js';
 import globals from 'globals';
 import tseslint from 'typescript-eslint';
+import svelte from 'eslint-plugin-svelte';
 
 export default tseslint.config(
     { ignores: ['dist/**'] },
     js.configs.recommended,
     ...tseslint.configs.recommended.map((config) => ({ ...config, files: ['**/*.ts'] })),
+    ...svelte.configs.recommended,
+    {
+        files: ['**/*.svelte'],
+        languageOptions: { globals: globals.browser, parserOptions: { parser: tseslint.parser } },
+    },
     { files: ['script.js'], languageOptions: { globals: { ...globals.browser, Chart: 'readonly' } } },
     { files: ['tests/**', '*.config.js'], languageOptions: { globals: globals.node } },
     {
@@ -15,5 +21,9 @@ export default tseslint.config(
             'no-restricted-imports': ['error', { patterns: ['**/app/**', '**/ui/**'] }],
             'no-restricted-globals': ['error', 'window', 'document', 'localStorage'],
         },
+    },
+    {
+        files: ['src/app/**'],
+        rules: { 'no-restricted-imports': ['error', { patterns: ['**/ui/**'] }] },
     },
 );
