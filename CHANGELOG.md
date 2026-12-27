@@ -13,3 +13,15 @@
 
 - The existing result panel now displays computed trajectories instead of simulated fixed series.
 - Invalid parameters and expression errors are reported in the console without JavaScript alerts.
+- The project is now named AIED.
+- RESOLVER runs the selected method directly.
+
+### Fixed
+
+- Method tabs and math keypad work again after the move to ES modules.
+- Problem inputs are kept when switching methods; old results are cleared.
+
+### Removed
+
+- Simulated "manual / Scipy / compare" solver variants.
+- Keypad keys for symbols the parser does not support.
