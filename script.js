@@ -35,7 +35,7 @@ function showToast(message, type = 'success') {
     toast.className = `toast ${type}`;
     toast.setAttribute('role', type === 'error' ? 'alert' : 'status');
     toast.textContent = message;
-    region.append(toast);
+    region.replaceChildren(toast);
     window.setTimeout(() => toast.remove(), 4000);
 }
 
@@ -223,7 +223,7 @@ function resolverProblema() {
             else if (moduloActual === 'Heun') result = solveHeun(f, { t0: x0, y0, tEnd: xf, h });
             else result = solveRK4(f, { t0: x0, y0, tEnd: xf, h });
 
-            textoConsola.textContent = `${moduloActual}: dy/dx = ${expression}. Intervalo [${x0}, ${xf}], y0 = ${y0}, h = ${h}.`;
+            textoConsola.textContent = `${moduloActual}: dy/dt = ${expression}. Intervalo [${x0}, ${xf}], y0 = ${y0}, h = ${h}.`;
             const summary = document.getElementById('result-summary');
             summary.replaceChildren();
             const cards = [
