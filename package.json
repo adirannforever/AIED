@@ -1,5 +1,6 @@
 {
-  "name": "interactive-ode-studio",
+  "name": "aied",
+  "license": "MIT",
   "private": true,
   "type": "module",
   "scripts": {
