@@ -24,3 +24,19 @@
 **Decisión.** El estado es siempre un vector. Euler, Heun y RK4 son tablas de Butcher sobre un mismo código, y cada paso guarda sus etapas (t, estado y pendiente), no solo las pendientes.
 
 **Consecuencias.** Un método explícito nuevo (punto medio, por ejemplo) es una tabla. Los adaptativos (RK45), multipaso e implícitos necesitarán su propia implementación del mismo contrato.
+
+## 003 · La interfaz Svelte convive con la anterior hasta igualarla (2026-12-27)
+
+**Contexto.** Reemplazar `index.html` de golpe dejaría la aplicación sin tabla ni gráfica durante varias entregas.
+
+**Decisión.** La interfaz nueva se construye en `app.html`. Cuando alcance a la anterior pasará a ser `index.html` y se eliminarán `script.js` y Chart.js.
+
+**Consecuencias.** Durante la migración hay dos interfaces sobre el mismo núcleo; la anterior no recibe funciones nuevas.
+
+## 004 · Error estimado cuando no hay solución exacta (2026-12-27)
+
+**Contexto.** El error frente a la solución exacta solo existe para unas pocas ecuaciones registradas.
+
+**Decisión.** Para las demás se resuelve otra vez con h/2 y se aplica la estimación de Richardson. La interfaz lo llama "error estimado".
+
+**Consecuencias.** Cuesta dos pasadas más de cálculo y deja de ser fiable si h es demasiado grande para el problema.

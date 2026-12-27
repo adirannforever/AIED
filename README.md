@@ -16,6 +16,8 @@ npm run build    # genera el sitio en dist/
 
 La gráfica usa Chart.js desde un CDN, así que requiere internet.
 
+La interfaz nueva, todavía en construcción, está en `/app.html` del mismo servidor.
+
 ## Comprobaciones
 
 ```bash

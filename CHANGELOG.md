@@ -4,6 +4,7 @@
 
 ### Added
 
+- New Svelte interface (`app.html`), in progress: problem form, method selector and result with exact or estimated error.
 - Safe expression parser without `eval` or `new Function`.
 - Pure numerical implementations of Euler, Heun and RK4 with step details.
 - Node.js tests for exact solutions, convergence, parser errors and edge cases.
