@@ -1,0 +1,9 @@
+{
+  "name": "interactive-ode-studio",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "lint": "node --check script.js && node --check src/core/parser/parser.js && node --check src/core/methods/validation.js && node --check src/core/methods/euler.js && node --check src/core/methods/heun.js && node --check src/core/methods/rk4.js && node --check src/core/index.js && node --check src/core/error.js"
+  }
+}
