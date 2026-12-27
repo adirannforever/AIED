@@ -1,5 +1,5 @@
 import { mount } from 'svelte';
-import '../../styles/tokens.css';
+import './tokens.css';
 import './global.css';
 import App from './App.svelte';
 

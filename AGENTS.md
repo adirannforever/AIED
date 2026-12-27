@@ -19,7 +19,7 @@ TypeScript estricto, Vite, Svelte 5, gráficas en SVG propio (d3-scale y d3-shap
 - No usar datos simulados ni controles que aparenten una función que no existe.
 - La interfaz y la documentación van en español (la interfaz también tendrá inglés); código, nombres y commits en inglés.
 - Persistencia solo en `localStorage` o URL, protegida con `try/catch`.
-- Conservar la identidad visual: franja roja (#FF0000 decorativo, #B42318 para texto y controles), blanco, gris #D1D1D1, Segoe UI y composición de dos paneles.
+- Paleta estándar: base neutra, un solo acento azul (#1D4ED8) para acciones y la solución, rojo solo para errores; colores únicamente como tokens (`src/ui/tokens.css`). Segoe UI y composición de dos paneles. La interfaz anterior conserva sus colores hasta retirarse.
 - No añadir dependencias ni funciones fuera de la ruta sin aprobación.
 - Las decisiones se registran en `docs/decisions.md`; las costosas de revertir requieren aprobación.
 - No hacer push sin que se pida.

@@ -40,3 +40,9 @@
 **Decisión.** Para las demás se resuelve otra vez con h/2 y se aplica la estimación de Richardson. La interfaz lo llama "error estimado".
 
 **Consecuencias.** Cuesta dos pasadas más de cálculo y deja de ser fiable si h es demasiado grande para el problema.
+
+## 005 · Paleta neutra con un solo acento (2026-12-27)
+
+**Contexto.** La paleta original usaba el rojo como marca, como color de acción y como color de error a la vez. El autor aprobó dejarlo.
+
+**Decisión.** La interfaz nueva usa grises neutros y un azul (#1D4ED8) para acciones y la solución calculada. El rojo queda solo para errores. Sus tokens viven en `src/ui/tokens.css`; la interfaz anterior no se toca. El modo oscuro queda para la fase de ajustes.

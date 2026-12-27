@@ -53,8 +53,8 @@
     }
 
     label.selected {
-        border-color: var(--color-brand-accessible);
-        color: var(--color-brand-accessible);
+        border-color: var(--color-accent);
+        color: var(--color-accent);
         background: var(--color-surface);
         font-weight: 700;
     }

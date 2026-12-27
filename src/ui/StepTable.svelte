@@ -81,7 +81,7 @@
     td {
         height: 40px;
         padding: 0 var(--space-2);
-        border-bottom: 1px solid #ebe9e8;
+        border-bottom: 1px solid var(--color-grid);
         text-align: right;
     }
 
@@ -95,7 +95,7 @@
     }
 
     .on {
-        background: var(--color-brand-soft);
+        background: var(--color-accent-soft);
         font-weight: 700;
     }
 
@@ -103,7 +103,7 @@
         min-height: 36px;
         padding: 0;
         border: 0;
-        color: var(--color-brand-accessible);
+        color: var(--color-accent);
         background: none;
         font-weight: inherit;
         text-decoration: underline;

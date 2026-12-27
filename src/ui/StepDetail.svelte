@@ -139,12 +139,12 @@
     }
 
     .chord {
-        stroke: var(--color-brand-accessible);
+        stroke: var(--color-accent);
         stroke-width: 2.5;
     }
 
     .end {
-        fill: var(--color-brand-accessible);
+        fill: var(--color-accent);
     }
 
     .slope {
@@ -168,7 +168,7 @@
     }
 
     .on .slope {
-        stroke: var(--color-brand-accessible);
+        stroke: var(--color-accent);
         stroke-width: 5;
     }
 
@@ -200,8 +200,8 @@
     }
 
     .slopes button[aria-pressed='true'] {
-        border-color: var(--color-brand-accessible);
-        background: var(--color-brand-soft);
+        border-color: var(--color-accent);
+        background: var(--color-accent-soft);
     }
 
     b {

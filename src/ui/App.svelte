@@ -110,8 +110,7 @@
         gap: var(--space-4);
         min-height: 56px;
         padding: 0 var(--space-5);
-        color: #fff;
-        background: var(--color-brand-accessible);
+        border-bottom: 1px solid var(--color-border);
     }
 
     header strong {
@@ -121,7 +120,7 @@
     header a {
         margin-left: auto;
         padding: var(--space-3) 0;
-        color: #fff;
+        color: var(--color-accent);
     }
 
     .layout {
@@ -183,8 +182,8 @@
         min-height: 56px;
         border: 0;
         border-radius: var(--radius-large);
-        color: #fff;
-        background: var(--color-brand-accessible);
+        color: var(--color-on-accent);
+        background: var(--color-accent);
         font-size: var(--font-size-lg);
         font-weight: 700;
         cursor: pointer;
@@ -251,7 +250,7 @@
             min-height: 44px;
             padding: 0;
             border: 0;
-            color: var(--color-brand-accessible);
+            color: var(--color-accent);
             background: none;
             font-family: var(--font-family-ui);
             font-weight: 700;
@@ -281,7 +280,7 @@
         }
 
         nav button[aria-pressed='true'] {
-            border-bottom-color: var(--color-brand-accessible);
+            border-bottom-color: var(--color-accent);
         }
 
         .panels {

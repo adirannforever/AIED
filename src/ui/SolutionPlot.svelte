@@ -94,15 +94,15 @@
     }
 
     .grid {
-        stroke: #ebe9e8;
+        stroke: var(--color-grid);
     }
 
     .band {
-        fill: var(--color-brand-soft);
+        fill: var(--color-accent-soft);
     }
 
     .numeric {
-        stroke: var(--color-brand-accessible);
+        stroke: var(--color-accent);
         stroke-width: 2.5;
     }
 
@@ -113,18 +113,18 @@
     }
 
     .dot {
-        fill: var(--color-brand-accessible);
+        fill: var(--color-accent);
     }
 
     .selected {
-        stroke: var(--color-brand-accessible);
+        stroke: var(--color-accent);
         stroke-width: 6;
         stroke-linecap: round;
     }
 
     .end {
         fill: var(--color-surface);
-        stroke: var(--color-brand-accessible);
+        stroke: var(--color-accent);
         stroke-width: 3;
     }
 
@@ -141,7 +141,7 @@
         width: 24px;
         margin-right: var(--space-2);
         vertical-align: middle;
-        border-top: 3px solid var(--color-brand-accessible);
+        border-top: 3px solid var(--color-accent);
     }
 
     i.dashed {
