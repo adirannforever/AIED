@@ -1,44 +1,38 @@
-# Instrucciones permanentes — Interactive ODE Studio
+# Instrucciones permanentes — AIED
+
+AIED: Aplicación Interactiva de Ecuaciones Diferenciales.
 
 ## Misión
 
-Mantener una aplicación educativa, correcta y verificable para resolver ecuaciones diferenciales ordinarias en el navegador.
+Una aplicación educativa, correcta y verificable para ver cómo se resuelven ecuaciones diferenciales ordinarias en el navegador. Debe servir a principiantes y ser una referencia útil para niveles intermedios y avanzados.
+
+## Stack aprobado
+
+TypeScript estricto, Vite, Svelte 5, gráficas en SVG propio (d3-scale y d3-shape), KaTeX, Web Worker, Vitest, Playwright, ESLint, Prettier y GitHub Pages. Sin backend ni base de datos. El código actual todavía es JavaScript; la migración sigue el orden de `docs/architecture.md`.
 
 ## Reglas de operación
 
-- Una fase corresponde a una rama y commits convencionales pequeños (`feat:`, `fix:`, `refactor:`, `test:`, `docs:`, `chore:`), sin mezclar refactor con funcionalidad nueva.
-- No declarar que algo funciona sin ejecutarlo y mostrar resultados reales.
-- El núcleo numérico debe separarse estrictamente del DOM y ejecutarse con Node.
-- Prohibidos `eval`, `new Function` e `innerHTML` con entrada del usuario. Usar tokenizer/parser propio o una dependencia mínima auditada y `textContent`/nodos seguros.
-- Toda operación matemática debe validarse con soluciones analíticas conocidas y pruebas de orden observado.
-- La interfaz principal y la documentación deben permanecer en español; código, nombres de variables y commits en inglés.
-- Persistencia solo mediante `localStorage` o URL, siempre protegida con `try/catch`.
-- No añadir bundlers ni funciones fuera del roadmap sin aprobación.
-- Las decisiones reversibles se documentan en `docs/decisions.md`; las decisiones caras requieren aprobación.
+- Una fase corresponde a una rama y commits convencionales pequeños en inglés (`feat:`, `fix:`, `refactor:`, `test:`, `docs:`, `chore:`), sin mezclar refactor con funcionalidad nueva.
+- No declarar que algo funciona sin ejecutarlo y mostrar resultados reales. Un cambio de interfaz se prueba en un navegador, no solo con pruebas del núcleo.
+- Prohibidos `eval`, `new Function`, `innerHTML` y `{@html}` con entrada del usuario.
+- Toda operación matemática se valida con soluciones analíticas conocidas y pruebas de orden observado.
+- No usar datos simulados ni controles que aparenten una función que no existe.
+- La interfaz y la documentación van en español (la interfaz también tendrá inglés); código, nombres y commits en inglés.
+- Persistencia solo en `localStorage` o URL, protegida con `try/catch`.
+- Conservar la identidad visual: franja roja (#FF0000 decorativo, #B42318 para texto y controles), blanco, gris #D1D1D1, Segoe UI y composición de dos paneles.
+- No añadir dependencias ni funciones fuera de la ruta sin aprobación.
+- Las decisiones se registran en `docs/decisions.md`; las costosas de revertir requieren aprobación.
+- No hacer push sin que se pida.
 
-## Arquitectura objetivo
+## Arquitectura
 
-- `src/core/parser/`: lexer, parser y evaluación segura.
-- `src/core/methods/`: Euler, Heun, RK4 y métodos posteriores con el mismo contrato.
-- `src/core/error.js`: errores globales y orden observado.
-- `src/core/presets.js`: datos de problemas.
-- `src/ui/`: modos, componentes y gráficas.
-- `tests/`: pruebas espejo del núcleo.
-- `docs/`: documentación y decisiones técnicas.
-
-Contrato básico de un método:
-
-`solve(f, { t0, y0, tEnd, h }, options) -> { t, y, steps, meta }`
-
-Cada elemento de `steps` debe conservar los valores intermedios necesarios para explicar el paso sin recalcularlo en la UI.
+Capas con flujo en un solo sentido: `ui` → `app` → `core`. `core` no importa nada de `app` ni de `ui`, y no toca el DOM. No se usa MVC. Detalle en `docs/architecture.md`.
 
 ## Calidad
 
-- `npm test` debe ejecutar pruebas con `node:test` sin dependencias.
-- `npm run lint` debe pasar sin advertencias.
-- Mantener límites de pasos, errores accionables y resultados sin `NaN`.
-- No usar datos simulados para presentar una solución numérica real.
+- Antes de cerrar una fase: `typecheck`, `lint` y `test` en verde (hoy existen `lint`, solo de sintaxis, y `test`).
+- Límites de pasos, errores accionables y resultados sin `NaN`.
 
 ## Reporte al final de cada fase
 
-Entregar, en orden: resumen, evidencia real, decisiones/pendientes, riesgos/deuda y siguiente fase propuesta. No avanzar sin luz verde explícita.
+Resumen, evidencia real, pendientes, riesgos y siguiente fase propuesta. No avanzar sin luz verde.
