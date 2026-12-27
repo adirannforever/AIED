@@ -25,3 +25,9 @@
 
 - Simulated "manual / Scipy / compare" solver variants.
 - Keypad keys for symbols the parser does not support.
+
+### Development
+
+- Vite, Vitest, ESLint and strict TypeScript; the numerical core is now TypeScript.
+- The parser rejects object prototype names such as `constructor`.
+- The `maxSteps` option is now respected by every method.

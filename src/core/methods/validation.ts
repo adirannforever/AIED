@@ -1,6 +1,6 @@
 import type { Derivative, Problem, SolveOptions } from './types.ts';
 
-export function validateProblem(f: Derivative, problem: Problem, options: SolveOptions = {}): Problem {
+export function validateProblem(f: Derivative, problem: Problem, options: SolveOptions = {}): Problem & { maxSteps: number } {
     if (typeof f !== 'function') throw new TypeError('f debe ser una función.');
     if (!problem || typeof problem !== 'object') throw new TypeError('El problema debe ser un objeto.');
     const { t0, y0, tEnd, h } = problem;
@@ -10,17 +10,16 @@ export function validateProblem(f: Derivative, problem: Problem, options: SolveO
     const maxSteps = options.maxSteps ?? 1_000_000;
     const estimated = Math.ceil(Math.abs((tEnd - t0) / h));
     if (!Number.isFinite(estimated) || estimated > maxSteps) throw new RangeError(`El cálculo excedería el límite de ${maxSteps} pasos.`);
-    return { t0, y0, tEnd, h };
+    return { t0, y0, tEnd, h, maxSteps };
 }
 
-export function prepareSteps(t0: number, y0: number, tEnd: number, h: number): { t: number[]; y: number[] } {
+export function prepareSteps(t0: number, y0: number, tEnd: number, h: number, maxSteps: number): { t: number[]; y: number[] } {
     const t: number[] = [];
     const y: number[] = [];
     t.push(t0);
     y.push(y0);
     let currentT = t0;
     let steps = 0;
-    const maxSteps = 1_000_000;
     while ((h > 0 && currentT < tEnd) || (h < 0 && currentT > tEnd)) {
         steps += 1;
         if (steps > maxSteps) throw new RangeError(`El cálculo excedería el límite de ${maxSteps} pasos.`);

@@ -2,8 +2,8 @@ import { validateProblem, prepareSteps } from './validation.ts';
 import type { Derivative, Problem, SolveOptions, SolveResult, Step } from './types.ts';
 
 export function solveEuler(f: Derivative, problem: Problem, options: SolveOptions = {}): SolveResult<Step> {
-    const { t0, y0, tEnd, h } = validateProblem(f, problem, options);
-    const { t, y } = prepareSteps(t0, y0, tEnd, h);
+    const { t0, y0, tEnd, h, maxSteps } = validateProblem(f, problem, options);
+    const { t, y } = prepareSteps(t0, y0, tEnd, h, maxSteps);
     const steps: Step[] = [];
 
     for (let index = 0; index < t.length - 1; index += 1) {

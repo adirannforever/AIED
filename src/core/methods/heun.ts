@@ -2,8 +2,8 @@ import { validateProblem, prepareSteps } from './validation.ts';
 import type { Derivative, Problem, SolveOptions, SolveResult, HeunStep } from './types.ts';
 
 export function solveHeun(f: Derivative, problem: Problem, options: SolveOptions = {}): SolveResult<HeunStep> {
-    const { t0, y0, tEnd, h } = validateProblem(f, problem, options);
-    const { t, y } = prepareSteps(t0, y0, tEnd, h);
+    const { t0, y0, tEnd, h, maxSteps } = validateProblem(f, problem, options);
+    const { t, y } = prepareSteps(t0, y0, tEnd, h, maxSteps);
     const steps: HeunStep[] = [];
 
     for (let index = 0; index < t.length - 1; index += 1) {

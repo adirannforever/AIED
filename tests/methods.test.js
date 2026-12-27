@@ -47,3 +47,11 @@ test('methods handle a non-divisible interval and reject invalid inputs', () => 
         assert.throws(() => solve((_t, y) => y, { t0: 0, y0: 1, tEnd: -1, h: 0.1 }), /h/);
     }
 });
+
+test('maxSteps limits every method and can be raised', () => {
+    for (const solve of methods) {
+        assert.throws(() => solve((_t, y) => y, exponentialProblem, { maxSteps: 5 }), /5 pasos/);
+        const long = solve(() => 0, { t0: 0, y0: 1, tEnd: 1_000_001, h: 1 }, { maxSteps: 2_000_000 });
+        assert.equal(long.steps.length, 1_000_001);
+    }
+});
