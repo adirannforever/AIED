@@ -49,3 +49,9 @@ test('resolves aliases without rewriting the typed text', () => {
     assert.throws(() => createExpression('tg(π) + foo'), (error) => error.position === 8 && /foo/.test(error.message));
     assert.throws(() => createExpression('tg 1'), /después de tg/);
 });
+
+test('rejects oversized expressions with a readable error', () => {
+    assert.throws(() => createExpression('('.repeat(100000)), ExpressionError);
+    assert.throws(() => createExpression('1+'.repeat(100000) + '1'), ExpressionError);
+    assert.equal(createExpression('1+'.repeat(249) + '1')(0), 250);
+});

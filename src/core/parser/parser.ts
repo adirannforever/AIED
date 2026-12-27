@@ -9,6 +9,9 @@ export type { Expression } from './compile.ts';
 /** Spanish names used by the on-screen keypad. */
 const ALIASES: Record<string, FunctionName> = { sen: 'sin', tg: 'tan' };
 
+/** Bounds the recursion depth of the parser and the compiled function. */
+const MAX_LENGTH = 500;
+
 const isKeyOf = <T extends object>(object: T, key: string): key is string & keyof T => Object.hasOwn(object, key);
 
 /**
@@ -18,6 +21,8 @@ const isKeyOf = <T extends object>(object: T, key: string): key is string & keyo
 export function parse(source: string): Node {
     if (typeof source !== 'string') throw new ExpressionError('La expresión debe ser texto.', 0);
     if (!source.trim()) throw new ExpressionError('La expresión está vacía.', 0);
+
+    if (source.length > MAX_LENGTH) throw new ExpressionError(`La expresión supera el límite de ${MAX_LENGTH} caracteres.`, MAX_LENGTH);
 
     const tokens = tokenize(source);
     let current = 0;
