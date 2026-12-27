@@ -31,3 +31,6 @@
 - Vite, Vitest, ESLint and strict TypeScript; the numerical core is now TypeScript.
 - The parser rejects object prototype names such as `constructor`.
 - The `maxSteps` option is now respected by every method.
+- The parser builds a syntax tree; `toLatex` can render it with substituted values.
+- `Sen` is accepted like `SIN`, and parser errors point at the text as typed.
+- Expressions are limited to 500 characters.
