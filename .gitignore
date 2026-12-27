@@ -24,3 +24,16 @@ Thumbs.db
 
 # Local caches
 .cache/
+
+# Private notes and local agent settings
+AIED-prompt-agente.md
+.claude/
+
+# Temporary and tool output
+.tmp*
+*.bundle
+*.tmp
+*.tsbuildinfo
+vite.config.*.timestamp-*
+test-results/
+playwright-report/
