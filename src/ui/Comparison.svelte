@@ -2,20 +2,22 @@
     import type { ExploreResult } from '../app/explore.ts';
     import { formatError, formatEstimate, formatValue } from '../app/format.ts';
 
+    import { t, tm } from './prefs.svelte.ts';
+
     let { result }: { result: ExploreResult } = $props();
     const known = $derived(result.error.kind === 'exact');
 </script>
 
-<section aria-label="Comparación de métodos">
-    <h2>Los tres métodos en t = {result.tEnd}, con el mismo h</h2>
+<section aria-label={t('Comparación de métodos')}>
+    <h2>{t('Los tres métodos en t = {t}, con el mismo h', { t: result.tEnd })}</h2>
     <table>
         <thead>
             <tr>
-                <th scope="col">Método</th>
+                <th scope="col">{t('Método')}</th>
                 <th scope="col">y</th>
-                <th scope="col">{known ? 'Error' : 'Error estimado'}</th>
-                <th scope="col" class="wide">Orden</th>
-                <th scope="col">Veces que evalúa f</th>
+                <th scope="col">{known ? t('Error') : t('Error estimado')}</th>
+                <th scope="col" class="wide">{t('Orden')}</th>
+                <th scope="col">{t('Veces que evalúa f')}</th>
             </tr>
         </thead>
         <tbody>
@@ -27,7 +29,7 @@
                         {#if row.error.kind === 'unknown'}
                             —
                         {:else if row.error.kind === 'estimate'}
-                            {formatEstimate(row.error.value, row.yEnd)}
+                            {formatEstimate(row.error.value, row.yEnd, tm('menor que'))}
                         {:else}
                             {formatError(row.error.value)}
                         {/if}

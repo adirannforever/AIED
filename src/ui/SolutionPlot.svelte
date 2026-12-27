@@ -2,6 +2,8 @@
     import { scaleLinear } from 'd3-scale';
     import type { ExploreResult } from '../app/explore.ts';
 
+    import { t } from './prefs.svelte.ts';
+
     let { result, selected }: { result: ExploreResult; selected: number } = $props();
 
     let width = $state(600);
@@ -38,11 +40,11 @@
 
     const from = $derived(result.rows[selected - 1]);
     const to = $derived(result.rows[selected]);
-    const curveName = $derived(result.curve.kind === 'exact' ? 'solución exacta' : `${result.method} con h/2`);
+    const curveName = $derived(result.curve.kind === 'exact' ? t('solución exacta') : t('{method} con h/2', { method: result.method }));
 </script>
 
 <figure bind:clientWidth={width}>
-    <svg {width} {height} role="img" aria-label="Solución numérica de y respecto de t">
+    <svg {width} {height} role="img" aria-label={t('Solución numérica de y respecto de t')}>
         {#if from && to}
             <rect class="band" x={Math.min(x(from.t), x(to.t))} y={margin.top} width={Math.abs(x(to.t) - x(from.t))} height={height - margin.top - margin.bottom} />
         {/if}

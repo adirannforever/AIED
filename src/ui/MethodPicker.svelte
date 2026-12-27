@@ -1,6 +1,8 @@
 <script lang="ts">
     import { METHODS, type MethodId } from '../core/index.ts';
 
+    import { t } from './prefs.svelte.ts';
+
     interface Props {
         value: MethodId;
         onchange: () => void;
@@ -10,7 +12,7 @@
 </script>
 
 <fieldset>
-    <legend>Método</legend>
+    <legend>{t('Método')}</legend>
     <div>
         {#each Object.values(METHODS) as method (method.id)}
             <label class={{ selected: value === method.id }}>

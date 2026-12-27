@@ -2,6 +2,8 @@
     import type { ExploreResult } from '../app/explore.ts';
     import { formatError, formatEstimate, formatTime, formatValue } from '../app/format.ts';
 
+    import { t, tm } from './prefs.svelte.ts';
+
     interface Props {
         result: ExploreResult;
         selected: number;
@@ -19,16 +21,16 @@
     const known = $derived(result.error.kind === 'exact');
 </script>
 
-<section aria-label="Tabla de pasos">
-    <h2>Tabla de pasos</h2>
+<section aria-label={t('Tabla de pasos')}>
+    <h2>{t('Tabla de pasos')}</h2>
     <table>
         <thead>
             <tr>
-                <th scope="col">Paso</th>
+                <th scope="col">{t('Paso')}</th>
                 <th scope="col">t</th>
-                <th scope="col">y con {result.method}</th>
-                {#if known}<th scope="col" class="wide">y exacta</th>{/if}
-                <th scope="col">{known ? 'Error' : 'Error estimado'}</th>
+                <th scope="col">{t('y con {method}', { method: result.method })}</th>
+                {#if known}<th scope="col" class="wide">{t('y exacta')}</th>{/if}
+                <th scope="col">{known ? t('Error') : t('Error estimado')}</th>
             </tr>
         </thead>
         <tbody>
@@ -36,26 +38,26 @@
                 <tr class={{ on: row.index === selected }}>
                     <td>
                         {#if row.index === 0}
-                            Inicio
+                            {t('Inicio')}
                         {:else}
                             <button type="button" aria-pressed={row.index === selected} onclick={() => onselect(row.index)}>
-                                Paso {row.index}
+                                {t('Paso {n}', { n: row.index })}
                             </button>
                         {/if}
                     </td>
                     <td>{formatTime(row.t)}</td>
                     <td>{formatValue(row.y)}</td>
                     {#if known}<td class="wide">{formatValue(row.exact!)}</td>{/if}
-                    <td>{row.error === undefined ? '—' : known || row.index === 0 ? formatError(row.error) : formatEstimate(row.error, row.y)}</td>
+                    <td>{row.error === undefined ? '—' : known || row.index === 0 ? formatError(row.error) : formatEstimate(row.error, row.y, tm('menor que'))}</td>
                 </tr>
             {/each}
         </tbody>
     </table>
     {#if pages > 1}
         <div class="pager">
-            <button type="button" disabled={page === 0} onclick={() => (page -= 1)}>◀</button>
-            <span>Filas {page * SIZE} a {page * SIZE + rows.length - 1} de {result.rows.length - 1}</span>
-            <button type="button" disabled={page >= pages - 1} onclick={() => (page += 1)}>▶</button>
+            <button type="button" disabled={page === 0} aria-label={t('Página anterior')} onclick={() => (page -= 1)}>◀</button>
+            <span>{t('Filas {from} a {to} de {total}', { from: page * SIZE, to: page * SIZE + rows.length - 1, total: result.rows.length - 1 })}</span>
+            <button type="button" disabled={page >= pages - 1} aria-label={t('Página siguiente')} onclick={() => (page += 1)}>▶</button>
         </div>
     {/if}
 </section>

@@ -4,6 +4,8 @@
     import { formatTime, formatValue } from '../app/format.ts';
     import { explainStep, short } from '../app/step.ts';
 
+    import { t } from './prefs.svelte.ts';
+
     interface Props {
         result: ExploreResult;
         selected: number;
@@ -64,14 +66,14 @@
     const total = $derived(result.stepData.length);
 </script>
 
-<section aria-label="Paso ampliado">
+<section aria-label={t('Paso ampliado')}>
     <header>
-        <h2>Paso {selected} de {total}</h2>
-        <span>t de {formatTime(step.t)} a {formatTime(step.tNext)}</span>
+        <h2>{t('Paso {n} de {total}', { n: selected, total })}</h2>
+        <span>{t('t de {from} a {to}', { from: formatTime(step.t), to: formatTime(step.tNext) })}</span>
     </header>
 
     <div bind:clientWidth={width}>
-        <svg {width} {height} role="img" aria-label="Pendientes que usa el método dentro del paso">
+        <svg {width} {height} role="img" aria-label={t('Pendientes que usa el método dentro del paso')}>
             <line class="chord" x1={x(step.t)} y1={y(step.y[0]!)} x2={x(step.tNext)} y2={y(step.yNext[0]!)} />
             <circle class="end" cx={x(step.tNext)} cy={y(step.yNext[0]!)} r="6" />
             {#each marks as mark (mark.i)}
@@ -87,7 +89,7 @@
     <div class="slopes">
         {#each info.slopes as slope, i (slope.name)}
             <button type="button" aria-pressed={picked === i} onclick={() => (picked = picked === i ? undefined : i)}>
-                <b>{slope.name}</b><small>{slope.where}</small><span>{formatValue(slope.k)}</span>
+                <b>{slope.name}</b><small>{t(slope.where)}</small><span>{formatValue(slope.k)}</span>
             </button>
         {/each}
     </div>
@@ -95,7 +97,7 @@
         {#if detail}
             {detail.name} = f({short(detail.t)}, {short(detail.y)}) = {short(detail.k)}
         {:else}
-            Toca una k para verla sola.
+            {t('Toca una k para verla sola.')}
         {/if}
     </p>
 
@@ -106,8 +108,8 @@
     </div>
 
     <div class="pager">
-        <button type="button" disabled={selected <= 1} onclick={() => onselect(selected - 1)}>◀ Anterior</button>
-        <button type="button" disabled={selected >= total} onclick={() => onselect(selected + 1)}>Siguiente ▶</button>
+        <button type="button" disabled={selected <= 1} onclick={() => onselect(selected - 1)}>◀ {t('Anterior')}</button>
+        <button type="button" disabled={selected >= total} onclick={() => onselect(selected + 1)}>{t('Siguiente')} ▶</button>
     </div>
 </section>
 
@@ -160,6 +162,7 @@
     }
 
     text {
+        fill: var(--color-text);
         font: italic 15px 'Cambria Math', Cambria, serif;
     }
 

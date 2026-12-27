@@ -1,7 +1,13 @@
 <script lang="ts">
+    import { EXAMPLES } from '../app/examples.ts';
     import { solveExplore, type ExploreInput, type Outcome } from '../app/explore.ts';
+    import { fromQuery, toQuery } from '../app/url.ts';
     import type { MethodId } from '../core/index.ts';
     import Comparison from './Comparison.svelte';
+    import Keypad from './Keypad.svelte';
+    import Learn from './Learn.svelte';
+    import { prefs, savePrefs, t, tm } from './prefs.svelte.ts';
+    import Reference from './Reference.svelte';
     import MethodPicker from './MethodPicker.svelte';
     import ProblemField from './ProblemField.svelte';
     import ResultSummary from './ResultSummary.svelte';
@@ -9,16 +15,26 @@
     import StepDetail from './StepDetail.svelte';
     import StepTable from './StepTable.svelte';
 
-    const input: ExploreInput = $state({ equation: 't + y', t0: '0', y0: '1', tEnd: '1', h: '0.2' });
-    let method: MethodId = $state('rk4');
+    const shared = fromQuery(location.search, EXAMPLES[0]!.input, 'rk4');
+    const input: ExploreInput = $state({ ...shared.input });
+    let method: MethodId = $state(shared.method);
     // What was last solved, to tell when the result no longer matches the form.
-    let solved = $state(JSON.stringify(input));
-    let outcome: Outcome = $state(solveExplore(input, 'rk4'));
+    let solved = $state(JSON.stringify(shared.input));
+    let outcome: Outcome = $state(solveExplore(shared.input, shared.method));
+    let equationInput: HTMLInputElement | undefined = $state();
+    let copied = $state('');
+
+    const MODES = ['learn', 'explore', 'reference'] as const;
+    type Mode = (typeof MODES)[number];
+    const modeFromHash = (): Mode => MODES.find((id) => location.hash === `#${id}`) ?? 'explore';
+    let mode: Mode = $state(modeFromHash());
+
+    savePrefs();
 
     const result = $derived(outcome.ok ? outcome.result : undefined);
     const stale = $derived(JSON.stringify(input) !== solved);
     const errorFor = (field: keyof ExploreInput) =>
-        !outcome.ok && outcome.field === field ? outcome.message : undefined;
+        !outcome.ok && outcome.field === field ? tm(outcome.message) : undefined;
 
     let selected = $state(3);
     // Small screens show one panel at a time and hide the form until asked.
@@ -30,11 +46,20 @@
         ['step', 'Paso'],
         ['table', 'Tabla'],
     ] as const;
+    const modes = [
+        ['learn', 'Aprender'],
+        ['explore', 'Explorar'],
+        ['reference', 'Referencia'],
+    ] as const;
 
     function solve() {
         solved = JSON.stringify(input);
         outcome = solveExplore(input, method);
-        if (outcome.ok) selected = Math.max(1, Math.min(selected, outcome.result.steps));
+        copied = '';
+        if (outcome.ok) {
+            selected = Math.max(1, Math.min(selected, outcome.result.steps));
+            history.replaceState(null, '', `${toQuery(input, method)}${location.hash}`);
+        }
     }
 
     function submit(event: SubmitEvent) {
@@ -42,47 +67,111 @@
         solve();
         if (outcome.ok) editing = false;
     }
+
+    function load(id: string, chosen?: MethodId) {
+        const example = EXAMPLES.find((item) => item.id === id);
+        if (!example) return;
+        Object.assign(input, example.input);
+        method = chosen ?? example.method;
+        selected = 1;
+        solve();
+    }
+
+    function tryInExplore(id: string, chosen: MethodId) {
+        load(id, chosen);
+        editing = false;
+        location.hash = 'explore';
+        window.scrollTo(0, 0);
+    }
+
+    async function share() {
+        try {
+            await navigator.clipboard.writeText(location.href);
+            copied = 'Enlace copiado.';
+        } catch {
+            copied = 'No se pudo copiar: usa la dirección del navegador.';
+        }
+    }
 </script>
+
+<svelte:window onhashchange={() => (mode = modeFromHash())} />
 
 <header>
     <strong>AIED</strong>
-    <span>Explorar</span>
-    <a href="./index.html">Versión anterior</a>
+    <nav class="modes" aria-label={t('Secciones')}>
+        {#each modes as [id, label] (id)}
+            <a href="#{id}" aria-current={mode === id ? 'page' : undefined}>{t(label)}</a>
+        {/each}
+    </nav>
+    <div class="prefs">
+        <select aria-label={t('Idioma')} bind:value={prefs.lang} onchange={savePrefs}>
+            <option value="es">ES</option>
+            <option value="en">EN</option>
+        </select>
+        <select aria-label={t('Tema')} bind:value={prefs.theme} onchange={savePrefs}>
+            <option value="auto">{t('Automático')}</option>
+            <option value="light">{t('Claro')}</option>
+            <option value="dark">{t('Oscuro')}</option>
+        </select>
+    </div>
 </header>
 
-<div class="layout">
+{#if mode === 'learn'}
+    <Learn ontry={tryInExplore} />
+{:else if mode === 'reference'}
+    <Reference />
+{/if}
+
+<div class={['layout', { hidden: mode !== 'explore' }]}>
     <div class="side">
         <div class="summary">
             <span>dy/dt = {input.equation}, y({input.t0}) = {input.y0}, h = {input.h}</span>
             <button type="button" aria-expanded={editing} onclick={() => (editing = !editing)}>
-                {editing ? 'Cerrar' : 'Editar'}
+                {editing ? t('Cerrar') : t('Editar')}
             </button>
         </div>
         <form class={{ editing }} onsubmit={submit} novalidate>
-            <ProblemField label="Ecuación dy/dt =" bind:value={input.equation} error={errorFor('equation')} large />
+            <label class="examples">
+                {t('Ejemplos')}
+                <select value="" onchange={(event) => { load(event.currentTarget.value); event.currentTarget.value = ''; }}>
+                    <option value="" disabled>{t('Elige un ejemplo…')}</option>
+                    {#each EXAMPLES as example (example.id)}
+                        <option value={example.id}>{t(example.label)}</option>
+                    {/each}
+                </select>
+            </label>
+            <ProblemField label={t('Ecuación dy/dt =')} bind:value={input.equation} bind:element={equationInput} error={errorFor('equation')} large />
+            <Keypad bind:value={input.equation} input={equationInput} />
             <div class="grid">
-                <ProblemField label="Inicio t₀" bind:value={input.t0} error={errorFor('t0')} numeric />
-                <ProblemField label="Final t" bind:value={input.tEnd} error={errorFor('tEnd')} numeric />
-                <ProblemField label="Valor inicial y₀" bind:value={input.y0} error={errorFor('y0')} numeric />
-                <ProblemField label="Paso h" bind:value={input.h} error={errorFor('h')} numeric />
+                <ProblemField label={t('Inicio t₀')} bind:value={input.t0} error={errorFor('t0')} numeric />
+                <ProblemField label={t('Final t')} bind:value={input.tEnd} error={errorFor('tEnd')} numeric />
+                <ProblemField label={t('Valor inicial y₀')} bind:value={input.y0} error={errorFor('y0')} numeric />
+                <ProblemField label={t('Paso h')} bind:value={input.h} error={errorFor('h')} numeric />
             </div>
-            <button type="submit" class="primary">Resolver</button>
+            <button type="submit" class="primary">{t('Resolver')}</button>
         </form>
         <!-- Changing the method recomputes at once: it is how methods get compared. -->
         <div class="method"><MethodPicker bind:value={method} onchange={solve} /></div>
+        <div class="share">
+            <button type="button" onclick={share}>{t('Copiar enlace a este problema')}</button>
+            <span role="status">{copied && t(copied)}</span>
+        </div>
     </div>
 
     <main aria-live="polite">
         {#if result}
             {#if stale}
-                <p class="notice">Cambiaste los datos. Pulsa Resolver para actualizar el resultado.</p>
+                <p class="notice">{t('Cambiaste los datos. Pulsa Resolver para actualizar el resultado.')}</p>
+            {/if}
+            {#if result.unreliable}
+                <p class="warning" role="alert">⚠ {t('No confíes en este resultado: el error es grande comparado con la solución. Prueba un h más pequeño.')}</p>
             {/if}
             <ResultSummary {result} {stale} />
 
             {#if result.steps > 0}
-                <nav aria-label="Vista">
+                <nav class="views" aria-label={t('Vista')}>
                     {#each views as [id, label] (id)}
-                        <button type="button" aria-pressed={view === id} onclick={() => (view = id)}>{label}</button>
+                        <button type="button" aria-pressed={view === id} onclick={() => (view = id)}>{t(label)}</button>
                     {/each}
                 </nav>
 
@@ -93,12 +182,12 @@
                     <div class="compare"><Comparison {result} /></div>
                 </div>
             {:else}
-                <p class="notice">El inicio y el final coinciden: no hay pasos que mostrar.</p>
+                <p class="notice">{t('El inicio y el final coinciden: no hay pasos que mostrar.')}</p>
             {/if}
         {:else if !outcome.ok && !outcome.field}
-            <p class="problem" role="alert">No se pudo resolver. {outcome.message}</p>
+            <p class="problem" role="alert">{t('No se pudo resolver.')} {tm(outcome.message)}</p>
         {:else}
-            <p class="notice">Corrige el dato marcado y pulsa Resolver.</p>
+            <p class="notice">{t('Corrige el dato marcado y pulsa Resolver.')}</p>
         {/if}
     </main>
 </div>
@@ -117,10 +206,75 @@
         font-size: var(--font-size-lg);
     }
 
-    header a {
+    .modes {
+        display: flex;
+        align-self: stretch;
+        gap: var(--space-2);
+    }
+
+    .modes a {
+        display: flex;
+        align-items: center;
+        padding: 0 var(--space-3);
+        border-bottom: 3px solid transparent;
+        color: var(--color-text);
+        text-decoration: none;
+    }
+
+    .modes a[aria-current='page'] {
+        border-bottom-color: var(--color-accent);
+        font-weight: 700;
+    }
+
+    .prefs {
+        display: flex;
+        gap: var(--space-2);
         margin-left: auto;
-        padding: var(--space-3) 0;
+    }
+
+    select {
+        min-height: 40px;
+        padding: 0 var(--space-2);
+        border: 1px solid var(--color-border-strong);
+        border-radius: var(--radius-base);
+        color: var(--color-text);
+        background: var(--color-surface);
+        font: inherit;
+    }
+
+    .examples {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-1);
+        font-size: var(--font-size-sm);
+    }
+
+    .share button {
+        min-height: 36px;
+        padding: 0;
+        border: 0;
         color: var(--color-accent);
+        background: none;
+        font-size: var(--font-size-sm);
+        cursor: pointer;
+    }
+
+    .share span {
+        display: block;
+        color: var(--color-text-muted);
+        font-size: var(--font-size-sm);
+    }
+
+    .warning {
+        padding: var(--space-3) var(--space-4);
+        border: 2px solid var(--color-warning);
+        border-radius: var(--radius-base);
+        color: var(--color-warning);
+        font-weight: 600;
+    }
+
+    .layout.hidden {
+        display: none;
     }
 
     .layout {
@@ -145,7 +299,7 @@
     }
 
     .summary,
-    nav {
+    .views {
         display: none;
     }
 
@@ -219,7 +373,20 @@
 
     @media (max-width: 720px) {
         header {
-            padding: 0 var(--space-4);
+            flex-wrap: wrap;
+            gap: 0 var(--space-3);
+            padding: var(--space-2) var(--space-4) 0;
+        }
+
+        .modes {
+            order: 3;
+            width: 100%;
+            min-height: 44px;
+        }
+
+        .modes a {
+            flex: 1;
+            justify-content: center;
         }
 
         .layout {
@@ -264,13 +431,13 @@
             padding: var(--space-4);
         }
 
-        nav {
+        .views {
             display: flex;
             margin-top: var(--space-3);
             border-bottom: 1px solid var(--color-border);
         }
 
-        nav button {
+        .views button {
             flex: 1;
             min-height: 44px;
             border: 0;
@@ -279,7 +446,7 @@
             font-weight: 600;
         }
 
-        nav button[aria-pressed='true'] {
+        .views button[aria-pressed='true'] {
             border-bottom-color: var(--color-accent);
         }
 

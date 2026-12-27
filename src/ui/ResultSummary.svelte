@@ -2,29 +2,31 @@
     import type { ExploreResult } from '../app/explore.ts';
     import { formatError, formatEstimate, formatValue } from '../app/format.ts';
 
+    import { t, tm } from './prefs.svelte.ts';
+
     let { result, stale }: { result: ExploreResult; stale: boolean } = $props();
 </script>
 
-<section class={{ stale }} aria-label="Resultado">
+<section class={{ stale }} aria-label={t('Resultado')}>
     <div>
-        <p class="label">y({result.tEnd}) con {result.method}</p>
+        <p class="label">{t('y({t}) con {method}', { t: result.tEnd, method: result.method })}</p>
         <p class="value">{formatValue(result.yEnd)}</p>
     </div>
 
     <div>
 
     {#if result.error.kind === 'exact'}
-        <p class="error">error {formatError(result.error.value)}</p>
-        <p class="label">frente a la solución exacta, que vale {formatValue(result.error.reference)}</p>
+        <p class="error">{t('error {value}', { value: formatError(result.error.value) })}</p>
+        <p class="label">{t('frente a la solución exacta, que vale {value}', { value: formatValue(result.error.reference) })}</p>
     {:else if result.error.kind === 'estimate'}
-        <p class="error">error estimado {formatEstimate(result.error.value, result.yEnd)}</p>
-        <p class="label">calculado repitiendo con la mitad del paso; no conocemos la solución exacta</p>
+        <p class="error">{t('error estimado {value}', { value: formatEstimate(result.error.value, result.yEnd, tm('menor que')) })}</p>
+        <p class="label">{t('calculado repitiendo con la mitad del paso; no conocemos la solución exacta')}</p>
     {:else}
-        <p class="label">No fue posible estimar el error de este problema.</p>
+        <p class="label">{t('No fue posible estimar el error de este problema.')}</p>
     {/if}
     </div>
 
-    <p class="label cost">{result.steps} pasos, {result.evaluations} evaluaciones de f</p>
+    <p class="label cost">{t('{steps} pasos, {count} evaluaciones de f', { steps: result.steps, count: result.evaluations })}</p>
 </section>
 
 <style>

@@ -5,9 +5,10 @@
         error?: string | undefined;
         numeric?: boolean;
         large?: boolean;
+        element?: HTMLInputElement | undefined;
     }
 
-    let { label, value = $bindable(), error, numeric = false, large = false }: Props = $props();
+    let { label, value = $bindable(), error, numeric = false, large = false, element = $bindable() }: Props = $props();
     const id = $props.id();
 </script>
 
@@ -16,6 +17,7 @@
     <input
         {id}
         bind:value
+        bind:this={element}
         class={{ large }}
         type="text"
         inputmode={numeric ? 'decimal' : 'text'}

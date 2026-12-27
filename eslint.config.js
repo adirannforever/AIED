@@ -9,7 +9,7 @@ export default tseslint.config(
     ...tseslint.configs.recommended.map((config) => ({ ...config, files: ['**/*.ts'] })),
     ...svelte.configs.recommended,
     {
-        files: ['**/*.svelte'],
+        files: ['**/*.svelte', '**/*.svelte.ts'],
         languageOptions: { globals: globals.browser, parserOptions: { parser: tseslint.parser } },
         // The base rule does not understand parameter names inside TypeScript types.
         plugins: { '@typescript-eslint': tseslint.plugin },
