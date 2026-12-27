@@ -15,8 +15,8 @@ select:focus-visible,
 .field-group input { width: 100%; border: 0; outline: 0; background: transparent; color: var(--color-text); }
 .field-error { min-height: 18px; color: var(--color-error); font-size: var(--font-size-xs); }
 .field-group.invalid .input-contenedor { border-color: var(--color-error); box-shadow: 0 0 0 1px var(--color-error); }
-.btn-control, .nav-btn, .btn-resolver-principal, .btn-opcion, .teclado-grid button { transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease, transform 120ms ease; }
-.btn-control:active, .nav-btn:active, .btn-resolver-principal:active, .btn-opcion:active, .teclado-grid button:active { transform: translateY(1px); }
+.btn-control, .nav-btn, .btn-resolver-principal, .teclado-grid button { transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease, transform 120ms ease; }
+.btn-control:active, .nav-btn:active, .btn-resolver-principal:active, .teclado-grid button:active { transform: translateY(1px); }
 .btn-resolver-principal { background-color: var(--color-brand-accessible); }
 .btn-resolver-principal:hover { background-color: #991b1b; }
 .btn-resolver-principal.is-loading { cursor: wait; opacity: 0.8; }
@@ -53,7 +53,6 @@ select:focus-visible,
   .botones-modulos { min-height: 48px; }
   .panel-entrada, .panel-visualizacion { padding: var(--space-4); }
   .result-summary { grid-template-columns: 1fr; }
-  .cuadro-opciones-flotante { position: fixed; left: var(--space-4); right: var(--space-4); bottom: var(--space-4); width: auto; }
   .toast-region { left: var(--space-4); right: var(--space-4); bottom: var(--space-4); }
   .toast { min-width: 0; width: 100%; }
 }
@@ -134,8 +133,6 @@ body { background: radial-gradient(circle at top right, #fff5f5 0, #ffffff 420px
 .dropdown-content { margin-top: 8px; border-radius: 8px; box-shadow: 0 12px 32px rgb(51 51 51 / 16%); }
 .btn-menu-item { min-height: 48px; }
 .btn-menu-item:hover { background: var(--color-brand-soft); }
-.cuadro-opciones-flotante { border-radius: 12px; box-shadow: 0 16px 40px rgb(51 51 51 / 20%); }
-.btn-opcion { min-height: 48px; }
 
 .panel-configuracion { border-radius: 12px 12px 0 0; box-shadow: 0 -16px 40px rgb(51 51 51 / 16%); }
 .btn-tema { border-radius: 999px; width: 40px; height: 40px; }

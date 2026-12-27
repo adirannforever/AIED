@@ -23,7 +23,6 @@ const btnCerrarAcerca = document.getElementById('btn-cerrar-acerca');
 // Elementos Dinámicos (Parámetros, Cuadros y Gráfica)
 const panelParametrosEdo = document.getElementById('parametros-edo');
 const btnResolverGeneral = document.getElementById('btn-resolver-general');
-const cuadroOpcionesMetodo = document.getElementById('cuadro-opciones-metodo');
 const cajonGrafica = document.getElementById('cajon-grafica');
 const btnToggleCajon = document.getElementById('btn-toggle-cajon');
 const ctxGrafica = document.getElementById('grafica-edo').getContext('2d');
@@ -164,24 +163,8 @@ btnToggleCajon.addEventListener('click', () => {
 });
 
 // ==========================================================
-// 4. LÓGICA DE RESOLUCIÓN Y GRÁFICAS (SIMULACIÓN)
+// 4. LÓGICA DE RESOLUCIÓN Y GRÁFICAS
 // ==========================================================
-
-btnResolverGeneral.addEventListener('click', function() {
-    const ecuacion = inputPrincipal.value;
-    if (ecuacion.trim() === '') {
-        textoConsola.textContent = 'Ingresa una ecuación como y para resolver y\' = y.';
-        return;
-    }
-
-    if (['Euler', 'Heun', 'RK4'].includes(moduloActual)) {
-        document.getElementById('nombre-metodo-flotante').innerText = moduloActual;
-        cuadroOpcionesMetodo.classList.toggle('mostrar');
-    } else {
-        cuadroOpcionesMetodo.classList.remove('mostrar');
-        textoConsola.textContent = `El módulo ${moduloActual} aún no tiene un núcleo numérico conectado.`;
-    }
-});
 
 function generarGraficaReal(result, nombreMetodo) {
     if (chartInstancia) chartInstancia.destroy();
@@ -209,8 +192,12 @@ function generarGraficaReal(result, nombreMetodo) {
     });
 }
 
-function ejecutarVarianteSimulada() {
+function resolverProblema() {
     clearFieldErrors();
+    if (!metodos.includes(moduloActual)) {
+        textoConsola.textContent = `El módulo ${moduloActual} aún no tiene un núcleo numérico conectado.`;
+        return;
+    }
     btnResolverGeneral.classList.add('is-loading');
     btnResolverGeneral.disabled = true;
     btnResolverGeneral.dataset.label = btnResolverGeneral.textContent.trim();
@@ -267,7 +254,6 @@ function ejecutarVarianteSimulada() {
                 tableBody.append(row);
             });
 
-            cuadroOpcionesMetodo.classList.remove('mostrar');
             cajonGrafica.style.display = 'flex';
             generarGraficaReal(result, moduloActual);
             temporizadorGrafica = window.setTimeout(() => { cajonGrafica.classList.add('abierto'); }, 100);
@@ -278,7 +264,6 @@ function ejecutarVarianteSimulada() {
             else if (error.field === 'parameters') setFieldError('group-h', 'error-h', error.message);
             else setFieldError('expression-group', 'expression-error', error.message);
             showToast(error.message, 'error');
-            cuadroOpcionesMetodo.classList.remove('mostrar');
         } finally {
             btnResolverGeneral.classList.remove('is-loading');
             btnResolverGeneral.disabled = false;
@@ -287,10 +272,7 @@ function ejecutarVarianteSimulada() {
     });
 }
 
-// Eventos de los botones del cuadro flotante
-document.getElementById('btn-ejecutar-manual').addEventListener('click', () => ejecutarVarianteSimulada('Algoritmo Manual'));
-document.getElementById('btn-ejecutar-predef').addEventListener('click', () => ejecutarVarianteSimulada('Clases Predefinidas (Scipy)'));
-document.getElementById('btn-ejecutar-comp').addEventListener('click', () => ejecutarVarianteSimulada('Comparar Resultados'));
+btnResolverGeneral.addEventListener('click', resolverProblema);
 
 // ==========================================================
 // 5. LÓGICA DEL PANEL DE CONFIGURACIÓN (AJUSTES)

@@ -249,51 +249,14 @@ body {
 /* =========================================
    NUEVO: CUADRO DE OPCIONES FLOTANTE (Sub-menú)
    ========================================= */
-.cuadro-opciones-flotante {
-    position: absolute;
-    bottom: 0;
-    left: 105%; 
-    width: 250px;
-    background-color: #FFFFFF;
-    border: 1px solid #D1D1D1;
-    border-left: 5px solid #FF0000;
-    border-radius: 8px;
-    padding: 15px;
-    box-shadow: 0 8px 25px rgba(0,0,0,0.2);
-    z-index: 3000; 
-    display: none; 
-    flex-direction: column;
-    animation: deslizarDerecha 0.2s ease-out;
-}
 
 @keyframes deslizarDerecha {
     from { opacity: 0; transform: translateX(-15px); }
     to { opacity: 1; transform: translateX(0); }
 }
 
-.cuadro-opciones-flotante.mostrar {
-    display: flex;
-}
 
-.btn-opcion {
-    background-color: #F8F9FA;
-    border: 1px solid #D1D1D1;
-    color: #333;
-    padding: 10px;
-    border-radius: 6px;
-    font-weight: bold;
-    cursor: pointer;
-    text-align: left;
-    transition: all 0.2s;
-    font-size: 0.85rem;
-}
 
-.btn-opcion:hover {
-    background-color: #FF0000;
-    color: white;
-    border-color: #FF0000;
-    transform: translateX(4px); 
-}
 
 /* =========================================
    PANEL DERECHO
