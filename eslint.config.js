@@ -11,6 +11,9 @@ export default tseslint.config(
     {
         files: ['**/*.svelte'],
         languageOptions: { globals: globals.browser, parserOptions: { parser: tseslint.parser } },
+        // The base rule does not understand parameter names inside TypeScript types.
+        plugins: { '@typescript-eslint': tseslint.plugin },
+        rules: { 'no-unused-vars': 'off', '@typescript-eslint/no-unused-vars': 'error' },
     },
     { files: ['script.js'], languageOptions: { globals: { ...globals.browser, Chart: 'readonly' } } },
     { files: ['tests/**', '*.config.js'], languageOptions: { globals: globals.node } },
