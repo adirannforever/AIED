@@ -1,3 +1,8 @@
+import { createExpression } from './src/core/parser/parser.js';
+import { solveEuler } from './src/core/methods/euler.js';
+import { solveHeun } from './src/core/methods/heun.js';
+import { solveRK4 } from './src/core/methods/rk4.js';
+
 // ==========================================================
 // 1. REFERENCIAS A ELEMENTOS DE LA INTERFAZ
 // ==========================================================
@@ -25,6 +30,52 @@ const ctxGrafica = document.getElementById('grafica-edo').getContext('2d');
 
 let chartInstancia = null; // Guardará la gráfica para poder borrarla y redibujarla
 
+function showToast(message, type = 'success') {
+    const region = document.getElementById('toast-region');
+    const toast = document.createElement('div');
+    toast.className = `toast ${type}`;
+    toast.setAttribute('role', type === 'error' ? 'alert' : 'status');
+    toast.textContent = message;
+    region.append(toast);
+    window.setTimeout(() => toast.remove(), 4000);
+}
+
+function setFieldError(groupId, errorId, message) {
+    const group = document.getElementById(groupId);
+    const error = document.getElementById(errorId);
+    const input = group?.querySelector('input');
+    group?.classList.toggle('invalid', Boolean(message));
+    input?.setAttribute('aria-invalid', String(Boolean(message)));
+    if (error) error.textContent = message;
+}
+
+function clearFieldErrors() {
+    setFieldError('expression-group', 'expression-error', '');
+    setFieldError('group-x0', 'error-x0', '');
+    setFieldError('group-xf', 'error-xf', '');
+    setFieldError('group-y0', 'error-y0', '');
+    setFieldError('group-h', 'error-h', '');
+}
+
+inputPrincipal.addEventListener('blur', () => {
+    try {
+        if (!inputPrincipal.value.trim()) throw new Error('Ingresa una expresión para continuar.');
+        createExpression(inputPrincipal.value.trim());
+        setFieldError('expression-group', 'expression-error', '');
+    } catch (error) {
+        setFieldError('expression-group', 'expression-error', error.message);
+    }
+});
+
+for (const [id, errorId] of [['param-x0', 'error-x0'], ['param-xf', 'error-xf'], ['param-y0', 'error-y0'], ['param-h', 'error-h']]) {
+    const input = document.getElementById(id);
+    input.addEventListener('blur', () => {
+        const message = input.value.trim() === '' || !Number.isFinite(Number(input.value)) ? 'Ingresa un número válido.' : '';
+        const groupId = id === 'param-x0' ? 'group-x0' : id === 'param-xf' ? 'group-xf' : id === 'param-y0' ? 'group-y0' : 'group-h';
+        setFieldError(groupId, errorId, message);
+    });
+}
+
 // ==========================================================
 // 2. SISTEMA DE MEMORIA Y CAMBIO DE MÓDULOS
 // ==========================================================
@@ -33,7 +84,7 @@ let moduloActual = 'Euler';
 const memoriaModulos = {
     'Euler': { input: '', consola: '// Los resultados y fórmulas aparecerán en este panel...', x0: '', xf: '', y0: '', h: '' },
     'Heun': { input: '', consola: '// Los resultados y fórmulas aparecerán en este panel...', x0: '', xf: '', y0: '', h: '' },
-    'RK4': { input: '', consola: '// Los resultados y fórmulas aparecerán en este panel...' },
+    'RK4': { input: '', consola: '// Los resultados y fórmulas aparecerán en este panel...', x0: '', xf: '', y0: '', h: '' },
     'Satelite': { input: '', consola: '// Los resultados y fórmulas aparecerán en este panel...' },
     'Virus': { input: '', consola: '// Los resultados y fórmulas aparecerán en este panel...' },
     'Circuito': { input: '', consola: '// Los resultados y fórmulas aparecerán en este panel...' }
@@ -42,9 +93,9 @@ const memoriaModulos = {
 function cambiarModulo(nombre) {
     // 1. Guardar datos de la pestaña actual
     memoriaModulos[moduloActual].input = inputPrincipal.value;
-    memoriaModulos[moduloActual].consola = textoConsola.innerHTML;
+    memoriaModulos[moduloActual].consola = textoConsola.textContent;
 
-    if (moduloActual === 'Euler' || moduloActual === 'Heun') {
+    if (['Euler', 'Heun', 'RK4'].includes(moduloActual)) {
         memoriaModulos[moduloActual].x0 = document.getElementById('param-x0').value;
         memoriaModulos[moduloActual].xf = document.getElementById('param-xf').value;
         memoriaModulos[moduloActual].y0 = document.getElementById('param-y0').value;
@@ -62,7 +113,7 @@ function cambiarModulo(nombre) {
     moduloActual = nombre;
     tituloModulo.innerText = "Módulo: " + nombre;
 
-    if (nombre === 'Euler' || nombre === 'Heun') {
+    if (['Euler', 'Heun', 'RK4'].includes(nombre)) {
         if (panelParametrosEdo) panelParametrosEdo.style.display = 'flex';
     } else {
         if (panelParametrosEdo) panelParametrosEdo.style.display = 'none';
@@ -70,9 +121,9 @@ function cambiarModulo(nombre) {
 
     // 4. Restaurar datos de la nueva pestaña
     inputPrincipal.value = memoriaModulos[moduloActual].input;
-    textoConsola.innerHTML = memoriaModulos[moduloActual].consola;
+    textoConsola.textContent = memoriaModulos[moduloActual].consola;
 
-    if (nombre === 'Euler' || nombre === 'Heun') {
+    if (['Euler', 'Heun', 'RK4'].includes(nombre)) {
         document.getElementById('param-x0').value = memoriaModulos[moduloActual].x0;
         document.getElementById('param-xf').value = memoriaModulos[moduloActual].xf;
         document.getElementById('param-y0').value = memoriaModulos[moduloActual].y0;
@@ -87,7 +138,7 @@ function cambiarModulo(nombre) {
 
 // Inicialización de la pantalla al cargar
 window.addEventListener('load', () => {
-    if (moduloActual === 'Euler' || moduloActual === 'Heun') {
+    if (['Euler', 'Heun', 'RK4'].includes(moduloActual)) {
         if (panelParametrosEdo) panelParametrosEdo.style.display = 'flex';
     } else {
         if (panelParametrosEdo) panelParametrosEdo.style.display = 'none';
@@ -114,10 +165,27 @@ document.querySelectorAll('.tab-btn-circular').forEach(btn => {
     });
 });
 
-btnAjustesPrincipal.addEventListener('click', (e) => { e.stopPropagation(); menuAjustes.classList.toggle('show'); });
-window.addEventListener('click', () => { if (menuAjustes.classList.contains('show')) menuAjustes.classList.remove('show'); });
-btnAbrirCreditos.addEventListener('click', () => { pantallaAcerca.classList.add('mostrar'); menuAjustes.classList.remove('show'); });
+btnAjustesPrincipal.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const isOpen = menuAjustes.classList.toggle('show');
+    btnAjustesPrincipal.setAttribute('aria-expanded', String(isOpen));
+});
+window.addEventListener('click', () => {
+    if (menuAjustes.classList.contains('show')) {
+        menuAjustes.classList.remove('show');
+        btnAjustesPrincipal.setAttribute('aria-expanded', 'false');
+    }
+});
+btnAbrirCreditos.addEventListener('click', () => { pantallaAcerca.classList.add('mostrar'); menuAjustes.classList.remove('show'); btnAjustesPrincipal.setAttribute('aria-expanded', 'false'); });
 btnCerrarAcerca.addEventListener('click', () => { pantallaAcerca.classList.remove('mostrar'); });
+pantallaAcerca.addEventListener('click', (event) => { if (event.target === pantallaAcerca) pantallaAcerca.classList.remove('mostrar'); });
+window.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape') return;
+    pantallaAcerca.classList.remove('mostrar');
+    panelConfiguracion.classList.remove('mostrar');
+    menuAjustes.classList.remove('show');
+    btnAjustesPrincipal.setAttribute('aria-expanded', 'false');
+});
 
 // Lógica de la pestaña de la Gráfica (Abrir/Cerrar manualmente)
 btnToggleCajon.addEventListener('click', () => {
@@ -130,83 +198,122 @@ btnToggleCajon.addEventListener('click', () => {
 
 btnResolverGeneral.addEventListener('click', function() {
     const ecuacion = inputPrincipal.value;
-    if (ecuacion.trim() === "") { alert("Por favor, ingresa una ecuación antes de continuar."); return; }
+    if (ecuacion.trim() === '') {
+        textoConsola.textContent = 'Ingresa una ecuación como y para resolver y\' = y.';
+        return;
+    }
 
-    // ¡Aquí está la magia! Evaluamos si es Euler o Heun
-    if (moduloActual === 'Euler' || moduloActual === 'Heun') {
-        // Cambiamos el título del menú flotante dinámicamente
+    if (['Euler', 'Heun', 'RK4'].includes(moduloActual)) {
         document.getElementById('nombre-metodo-flotante').innerText = moduloActual;
-        
-        // Mostramos u ocultamos el menú flotante
         cuadroOpcionesMetodo.classList.toggle('mostrar');
     } else {
-        // Para RK4, Satélite, Virus, etc. (Cálculo directo sin sub-menú)
         cuadroOpcionesMetodo.classList.remove('mostrar');
-        textoConsola.innerHTML = `<strong>Iniciando cálculo estándar en ${moduloActual}...</strong><br>Procesando...`;
+        textoConsola.textContent = `El módulo ${moduloActual} aún no tiene un núcleo numérico conectado.`;
     }
 });
 
-// FUNCIÓN PARA GENERAR LA GRÁFICA CON TUS COLORES
-function generarGraficaSimulada(nombreVariante) {
-    // Datos simulados
-    const etiquetasX = ['0.0', '0.2', '0.4', '0.6', '0.8', '1.0', '1.2', '1.4', '1.6', '1.8', '2.0'];
-    const datosManual = [1.0, 1.22, 1.49, 1.82, 2.22, 2.71, 3.32, 4.05, 4.95, 6.04, 7.38]; 
-    const datosScipy = [1.0, 1.25, 1.55, 1.90, 2.35, 2.85, 3.50, 4.25, 5.20, 6.30, 7.60]; 
-
-    let configuracionDatasets = [];
-
-    if (nombreVariante.includes('Comparar')) {
-        configuracionDatasets = [
-            { label: 'Manual', data: datosManual, borderColor: '#FF0000', backgroundColor: 'rgba(255,0,0,0.1)', borderWidth: 2, tension: 0.3, fill: true },
-            { label: 'Scipy', data: datosScipy, borderColor: '#333333', backgroundColor: 'transparent', borderWidth: 2, borderDash: [5, 5], tension: 0.3, fill: false }
-        ];
-    } else {
-        configuracionDatasets = [{
-            label: nombreVariante, data: datosManual, borderColor: '#FF0000', backgroundColor: 'rgba(255,0,0,0.1)', borderWidth: 2, tension: 0.3, fill: true
-        }];
-    }
-
+function generarGraficaReal(result, nombreMetodo) {
     if (chartInstancia) chartInstancia.destroy();
 
     chartInstancia = new Chart(ctxGrafica, {
         type: 'line',
-        data: { labels: etiquetasX, datasets: configuracionDatasets },
+        data: {
+            labels: result.t.map((value) => value.toPrecision(6)),
+            datasets: [{
+                label: nombreMetodo,
+                data: result.y,
+                borderColor: '#FF0000',
+                backgroundColor: 'rgba(255,0,0,0.1)',
+                borderWidth: 2,
+                tension: 0,
+                fill: true
+            }]
+        },
         options: {
             responsive: true,
             maintainAspectRatio: false,
             plugins: { legend: { position: 'top', labels: { font: { family: 'Segoe UI' } } } },
-            scales: {
-                x: { grid: { color: '#EAEAEA' } },
-                y: { grid: { color: '#EAEAEA' } }
-            }
+            scales: { x: { grid: { color: '#EAEAEA' } }, y: { grid: { color: '#EAEAEA' } } }
         }
     });
 }
 
-function ejecutarVarianteSimulada(nombreVariante) {
-    const ecuacion = inputPrincipal.value;
-    const x0 = document.getElementById('param-x0').value || '0';
-    const xf = document.getElementById('param-xf').value || '0';
-    const h = document.getElementById('param-h').value || '0';
+function ejecutarVarianteSimulada() {
+    clearFieldErrors();
+    btnResolverGeneral.classList.add('is-loading');
+    btnResolverGeneral.disabled = true;
+    btnResolverGeneral.dataset.label = btnResolverGeneral.textContent.trim();
+    btnResolverGeneral.textContent = 'Calculando...';
+    textoConsola.replaceChildren();
+    textoConsola.textContent = 'Calculando aproximación...';
 
-    // Imprime en consola usando la variable "moduloActual" (Euler o Heun)
-    textoConsola.innerHTML = `<strong style="color: #FF0000;">Ejecutando: ${moduloActual} - ${nombreVariante}</strong><br>
-                              ---------------------------------------------------<br>
-                              Ecuación dy/dx = <strong>${ecuacion}</strong><br>
-                              Intervalo [${x0}, ${xf}], Paso h=${h}<br><br>
-                              <em>Se ha generado una aproximación gráfica. Revisa el cajón lateral.</em>`;
-    
-    // 1. Ocultar el cuadro de opciones
-    cuadroOpcionesMetodo.classList.remove('mostrar');
-    
-    // 2. Hacer existir el cajón de la gráfica
-    cajonGrafica.style.display = 'flex';
-    
-    // 3. Dibujar la gráfica
-    generarGraficaSimulada(nombreVariante);
+    window.requestAnimationFrame(() => {
+        try {
+            const expression = inputPrincipal.value.trim();
+            const x0 = Number(document.getElementById('param-x0').value);
+            const xf = Number(document.getElementById('param-xf').value);
+            const y0 = Number(document.getElementById('param-y0').value);
+            const h = Number(document.getElementById('param-h').value);
 
-    // 4. Deslizar el cajón suavemente
-    setTimeout(() => { cajonGrafica.classList.add('abierto'); }, 100);
+            if (!expression) throw Object.assign(new Error('Ingresa una ecuación como y para resolver y\' = y.'), { field: 'expression' });
+            if (![x0, xf, y0, h].every(Number.isFinite)) throw Object.assign(new Error('Completa t0, tf, y0 y h con números válidos.'), { field: 'parameters' });
+
+            const evaluate = createExpression(expression);
+            const f = (t, y) => evaluate(t, y);
+            let result;
+            if (moduloActual === 'Euler') result = solveEuler(f, { t0: x0, y0, tEnd: xf, h });
+            else if (moduloActual === 'Heun') result = solveHeun(f, { t0: x0, y0, tEnd: xf, h });
+            else result = solveRK4(f, { t0: x0, y0, tEnd: xf, h });
+
+            textoConsola.textContent = `${moduloActual}: dy/dx = ${expression}. Intervalo [${x0}, ${xf}], y0 = ${y0}, h = ${h}.`;
+            const summary = document.getElementById('result-summary');
+            summary.replaceChildren();
+            const cards = [
+                ['Pasos', String(result.steps.length)],
+                ['Evaluaciones', String(result.meta.evaluations)],
+                ['y(final)', result.y.at(-1).toPrecision(8)]
+            ];
+            for (const [label, value] of cards) {
+                const card = document.createElement('div');
+                card.className = 'result-card';
+                const strong = document.createElement('strong');
+                strong.textContent = value;
+                const span = document.createElement('span');
+                span.textContent = label;
+                card.append(strong, span);
+                summary.append(card);
+            }
+
+            const tableBody = document.getElementById('result-table-body');
+            tableBody.replaceChildren();
+            result.t.forEach((t, index) => {
+                const row = document.createElement('tr');
+                for (const value of [String(index), t.toPrecision(8), result.y[index].toPrecision(8)]) {
+                    const cell = document.createElement('td');
+                    cell.textContent = value;
+                    row.append(cell);
+                }
+                tableBody.append(row);
+            });
+
+            cuadroOpcionesMetodo.classList.remove('mostrar');
+            cajonGrafica.style.display = 'flex';
+            generarGraficaReal(result, moduloActual);
+            window.setTimeout(() => { cajonGrafica.classList.add('abierto'); }, 100);
+            showToast('Cálculo completado correctamente.', 'success');
+        } catch (error) {
+            textoConsola.textContent = `Error: ${error.message}`;
+            if (error.field === 'expression') setFieldError('expression-group', 'expression-error', error.message);
+            else if (error.field === 'parameters') setFieldError('group-h', 'error-h', error.message);
+            else setFieldError('expression-group', 'expression-error', error.message);
+            showToast(error.message, 'error');
+            cuadroOpcionesMetodo.classList.remove('mostrar');
+        } finally {
+            btnResolverGeneral.classList.remove('is-loading');
+            btnResolverGeneral.disabled = false;
+            btnResolverGeneral.textContent = btnResolverGeneral.dataset.label || 'RESOLVER';
+        }
+    });
 }
 
 // Eventos de los botones del cuadro flotante
@@ -224,6 +331,7 @@ const btnConfigOpcion = document.querySelector('.btn-menu-item');
 btnConfigOpcion.addEventListener('click', () => {
     panelConfiguracion.classList.add('mostrar');
     menuAjustes.classList.remove('show');
+    btnAjustesPrincipal.setAttribute('aria-expanded', 'false');
 });
 
 btnCerrarConfig.addEventListener('click', () => {

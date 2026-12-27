@@ -3,9 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Proyecto EDO - Interfaz Profesional</title>
+    <title>Interactive ODE Studio</title>
+    <link rel="stylesheet" href="styles/tokens.css">
+    <link rel="stylesheet" href="styles/base.css">
     <link rel="stylesheet" href="style.css">
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="styles/components.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
 </head>
 <body>
 
@@ -20,7 +23,7 @@
     <nav class="barra-navegacion">
         <div class="controles-ajustes">
             <div class="dropdown">
-                <button class="btn-control" id="btn-ajustes-principal" data-i18n="btnAjustes">⚙️ Ajustes y más...</button>
+                <button type="button" class="btn-control" id="btn-ajustes-principal" data-i18n="btnAjustes" aria-haspopup="menu" aria-expanded="false">⚙️ Ajustes y más...</button>
                 <div class="dropdown-content" id="menu-ajustes">
                     <button type="button" class="btn-menu-item">🛠️ Configuración</button>
                     <button type="button" class="btn-menu-item" id="btn-abrir-creditos">ℹ️ Créditos</button>
@@ -49,27 +52,36 @@
         <aside class="panel-entrada">
             <h3 data-i18n="tituloEntrada">Entrada</h3>
             
-            <div class="input-contenedor">
-                <input type="text" id="input-principal" placeholder="Escribe tu EDO aquí..." data-i18n="placeholderEdo" autofocus>
+            <div class="field-group" id="expression-group">
+                <label for="input-principal">Ecuación diferencial dy/dx = f(t, y)</label>
+                <div class="input-contenedor">
+                    <input type="text" id="input-principal" value="y" placeholder="Ejemplo: y, t + y, -2*y" aria-describedby="expression-error" autofocus>
+                </div>
+                <p class="field-error" id="expression-error" role="alert"></p>
             </div>
 
-            <div id="parametros-edo" style="display: flex; flex-direction: column; gap: 8px; margin-bottom: 15px;">
+            <div id="parametros-edo" style="display: flex; flex-direction: column; gap: 4px; margin-bottom: 15px;">
                 <span style="font-size: 0.9rem; font-weight: bold; color: #555; margin-bottom: 2px;" data-i18n="tituloParametros">Parámetros del Método:</span>
-                
-                <div class="input-contenedor" style="margin-bottom: 0; padding: 8px 12px;">
-                    <input type="text" id="param-x0" placeholder="x inicial (x0)" style="border: none; outline: none; width: 100%; font-family: monospace; font-size: 0.95rem;">
+
+                <div class="field-group" id="group-x0">
+                    <label for="param-x0">Tiempo inicial (t0)</label>
+                    <div class="input-contenedor"><input type="number" id="param-x0" value="0" step="any" aria-describedby="error-x0"></div>
+                    <p class="field-error" id="error-x0" role="alert"></p>
                 </div>
-                
-                <div class="input-contenedor" style="margin-bottom: 0; padding: 8px 12px;">
-                    <input type="text" id="param-xf" placeholder="x final (xf)" style="border: none; outline: none; width: 100%; font-family: monospace; font-size: 0.95rem;">
+                <div class="field-group" id="group-xf">
+                    <label for="param-xf">Tiempo final (tf)</label>
+                    <div class="input-contenedor"><input type="number" id="param-xf" value="1" step="any" aria-describedby="error-xf"></div>
+                    <p class="field-error" id="error-xf" role="alert"></p>
                 </div>
-                
-                <div class="input-contenedor" style="margin-bottom: 0; padding: 8px 12px;">
-                    <input type="text" id="param-y0" placeholder="y inicial (y0)" style="border: none; outline: none; width: 100%; font-family: monospace; font-size: 0.95rem;">
+                <div class="field-group" id="group-y0">
+                    <label for="param-y0">Valor inicial (y0)</label>
+                    <div class="input-contenedor"><input type="number" id="param-y0" value="1" step="any" aria-describedby="error-y0"></div>
+                    <p class="field-error" id="error-y0" role="alert"></p>
                 </div>
-                
-                <div class="input-contenedor" style="margin-bottom: 0; padding: 8px 12px;">
-                    <input type="text" id="param-h" placeholder="Tamaño de paso (h)" style="border: none; outline: none; width: 100%; font-family: monospace; font-size: 0.95rem;">
+                <div class="field-group" id="group-h">
+                    <label for="param-h">Tamaño de paso (h)</label>
+                    <div class="input-contenedor"><input type="number" id="param-h" value="0.1" step="any" aria-describedby="error-h"></div>
+                    <p class="field-error" id="error-h" role="alert"></p>
                 </div>
             </div>
 
@@ -179,17 +191,24 @@
                 <div class="contenido-cajon">
                     <h3 style="margin-bottom: 15px; color: #333; border-bottom: 2px solid #FF0000; padding-bottom: 5px;">Curvas de Solución</h3>
                     <div style="position: relative; flex: 1; width: 100%; min-height: 300px;">
-                        <canvas id="grafica-edo"></canvas>
+                        <canvas id="grafica-edo" role="img" aria-label="Gráfica de la trayectoria calculada"></canvas>
                     </div>
                 </div>
             </div>
-            <div class="consola-blanca-gris" id="consola">
-                <p id="texto-consola">// Los resultados y fórmulas aparecerán en este panel...</p>
+            <div class="consola-blanca-gris" id="consola" aria-live="polite">
+                <div id="result-summary" class="result-summary" aria-label="Resumen del resultado"></div>
+                <p id="texto-consola">Carga inicial: y' = y, t0 = 0, tf = 1, y0 = 1, h = 0.1.</p>
+                <div class="table-scroll">
+                    <table class="iteration-table" aria-label="Tabla de iteraciones">
+                        <thead><tr><th scope="col">Paso</th><th scope="col">t</th><th scope="col">y aproximado</th></tr></thead>
+                        <tbody id="result-table-body"></tbody>
+                    </table>
+                </div>
             </div>
 
             <div class="overlay-acerca" id="pantalla-acerca">
                 <div class="tarjeta-creditos">
-                    <button class="btn-cerrar-acerca" id="btn-cerrar-acerca">&times;</button>
+                    <button type="button" class="btn-cerrar-acerca" id="btn-cerrar-acerca" aria-label="Cerrar créditos">&times;</button>
                     
                     <div class="cabecera-creditos">
                         <h2>SISTEMA INTERACTIVO DE E.D.O.</h2>
@@ -235,7 +254,7 @@
     <div class="panel-configuracion" id="panel-configuracion">
         <div class="config-header">
             <h4 data-i18n="tituloAjustes">Ajustes de Interfaz</h4>
-            <button id="btn-cerrar-config">&times;</button>
+            <button type="button" id="btn-cerrar-config" aria-label="Cerrar ajustes">&times;</button>
         </div>
         
         <div class="config-body">
@@ -260,14 +279,15 @@
             <div class="config-item">
                 <span class="config-label">Tema Visual</span>
                 <div class="botones-tema">
-                    <button class="btn-tema activo" data-tema="default" style="background: #FF0000;" title="Rojo UTTAB"></button>
-                    <button class="btn-tema" data-tema="compañero" style="background: #151820; border: 2px solid #5b8fff;" title="Modo Nocturno"></button>
-                    <button class="btn-tema" data-tema="oceano" style="background: #F0F4F8; border: 2px solid #0078D4;" title="Modo Océano"></button>
+                    <button type="button" class="btn-tema activo" data-tema="default" style="background: #FF0000;" title="Rojo UTTAB" aria-label="Usar tema Rojo UTTAB"></button>
+                    <button type="button" class="btn-tema" data-tema="compañero" style="background: #151820; border: 2px solid #5b8fff;" title="Modo Nocturno" aria-label="Usar modo nocturno"></button>
+                    <button type="button" class="btn-tema" data-tema="oceano" style="background: #F0F4F8; border: 2px solid #0078D4;" title="Modo Océano" aria-label="Usar tema Océano"></button>
                 </div>
             </div>
         </div>
     </div>
 
-    <script src="script.js"></script>
+    <script type="module" src="script.js"></script>
+    <div class="toast-region" id="toast-region" aria-live="polite" aria-atomic="true"></div>
 </body>
 </html>
