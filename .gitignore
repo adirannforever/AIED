@@ -1,0 +1,26 @@
+# Dependencies
+node_modules/
+
+# Build and coverage output
+.dist/
+_dist/
+dist/
+coverage/
+
+# Local server and logs
+*.log
+*.local
+
+# Environment files
+.env
+.env.*
+!.env.example
+
+# Editor and OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Local caches
+.cache/
