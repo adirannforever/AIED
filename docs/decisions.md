@@ -46,3 +46,13 @@
 **Contexto.** La paleta original usaba el rojo como marca, como color de acción y como color de error a la vez. El autor aprobó dejarlo.
 
 **Decisión.** La interfaz nueva usa grises neutros y un azul (#1D4ED8) para acciones y la solución calculada. El rojo queda solo para errores. Sus tokens viven en `src/ui/tokens.css`; la interfaz anterior no se toca. El modo oscuro queda para la fase de ajustes.
+
+## 006 · La interfaz Svelte reemplaza a la anterior (2026-12-27)
+
+**Decisión.** La interfaz nueva es `index.html`; se eliminan `script.js`, sus estilos y Chart.js (siguen en el historial de git).
+
+**Diferencias con la anterior.** No se trae el modelo de satélite (es de segundo orden y la app resuelve una ecuación), el portugués ni el control de tamaño de letra (el zoom del navegador lo cubre). El tema Océano se sustituye por automático, claro y oscuro. Virus y circuito pasan a ser ejemplos.
+
+## 007 · El español es el idioma fuente (2026-12-27)
+
+**Decisión.** Cada texto en español es su propia clave; `src/app/i18n.ts` guarda el inglés. Los mensajes del núcleo se traducen por patrón para no cambiar el núcleo. Una prueba falla si falta una traducción.

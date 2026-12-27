@@ -15,7 +15,6 @@ export default tseslint.config(
         plugins: { '@typescript-eslint': tseslint.plugin },
         rules: { 'no-unused-vars': 'off', '@typescript-eslint/no-unused-vars': 'error' },
     },
-    { files: ['script.js'], languageOptions: { globals: { ...globals.browser, Chart: 'readonly' } } },
     { files: ['tests/**', '*.config.js'], languageOptions: { globals: globals.node } },
     {
         // The numerical core must stay independent from the upper layers and the DOM.

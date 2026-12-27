@@ -7,6 +7,11 @@
 - New Svelte interface (`app.html`), in progress: problem form, method selector and result with exact or estimated error.
 - Solution plot with reference curve, step table, comparison of the three methods and a step-by-step view with each slope.
 - Neutral palette with a single blue accent; red is now reserved for errors.
+- Learn and Reference sections, examples, math keypad, shareable links and light/dark themes.
+- Warning when a result is not reliable.
+- English alongside Spanish.
+- The Svelte interface replaces the old one; Chart.js is gone.
+- GitHub Pages workflow (not run yet).
 - Safe expression parser without `eval` or `new Function`.
 - Pure numerical implementations of Euler, Heun and RK4 with step details.
 - Node.js tests for exact solutions, convergence, parser errors and edge cases.

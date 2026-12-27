@@ -1,6 +1,6 @@
 # Arquitectura de AIED
 
-Este documento describe el diseño **aprobado para la versión 2**. El código actual es JavaScript sin framework; ver "Ruta de trabajo".
+Este documento describe el diseño **aprobado para la versión 2**. Todavía no existen el Web Worker, KaTeX, d3-shape ni las pruebas de humo con Playwright.
 
 ## Capas
 

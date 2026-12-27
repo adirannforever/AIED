@@ -1,8 +1,13 @@
 # AIED
 
-**Aplicación Interactiva de Ecuaciones Diferenciales.** Resuelve ecuaciones de la forma dy/dt = f(t, y) con Euler, Heun y RK4, y muestra la tabla de iteraciones y la gráfica.
+**Aplicación Interactiva de Ecuaciones Diferenciales.** Muestra cómo se resuelve dy/dt = f(t, y) con Euler, Heun y RK4, paso a paso y en el navegador.
 
 ![Captura de AIED](docs/screenshots/desktop.png)
+
+- **Aprender:** siete ideas cortas, cada una con un problema que se puede abrir.
+- **Explorar:** gráfica, pendientes de cada paso, comparación de métodos y tabla. Avisa cuando el resultado no es fiable.
+- **Referencia:** fórmulas, sintaxis y glosario.
+- Español e inglés, tema claro y oscuro, enlaces para compartir un problema.
 
 ## Cómo ejecutarlo
 
@@ -14,10 +19,6 @@ npm run dev      # servidor de desarrollo
 npm run build    # genera el sitio en dist/
 ```
 
-La gráfica usa Chart.js desde un CDN, así que requiere internet.
-
-La interfaz nueva, todavía en construcción, está en `/app.html` del mismo servidor.
-
 ## Comprobaciones
 
 ```bash
@@ -26,7 +27,7 @@ npm run check    # tipos, lint, pruebas y build
 
 ## Estado
 
-La versión 2 está en desarrollo. Ver [arquitectura](docs/architecture.md) y [decisiones](docs/decisions.md).
+La versión 2 está en desarrollo: resuelve una sola ecuación de primer orden; los sistemas y más métodos quedan pendientes. Ver [arquitectura](docs/architecture.md) y [decisiones](docs/decisions.md).
 
 ## Licencia
 
