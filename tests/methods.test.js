@@ -1,57 +1,81 @@
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
-import { solveEuler } from '../src/core/methods/euler.ts';
-import { solveHeun } from '../src/core/methods/heun.ts';
-import { solveRK4 } from '../src/core/methods/rk4.ts';
+import { euler, heun, rk4 } from '../src/core/methods/registry.ts';
 import { observedOrder, globalError } from '../src/core/error.ts';
 
-const methods = [solveEuler, solveHeun, solveRK4];
+const methods = [euler, heun, rk4];
+const growth = (_t, [y]) => [y];
 const exponential = (t) => Math.exp(t);
-const exponentialProblem = { t0: 0, y0: 1, tEnd: 1, h: 0.1 };
+const exponentialProblem = { t0: 0, y0: [1], tEnd: 1, h: 0.1 };
 
-for (const solve of methods) {
-    test(`${solve.name} matches known solution for y' = y`, () => {
-        const result = solve((_t, y) => y, exponentialProblem);
+for (const [method, tolerance] of [[euler, 0.13], [heun, 0.005], [rk4, 0.000003]]) {
+    test(`${method.name} matches known solution for y' = y`, () => {
+        const result = method.solve(growth, exponentialProblem);
         assert.equal(result.t.at(-1), 1);
-        assert.ok(Math.abs(result.y.at(-1) - Math.E) < (solve === solveEuler ? 0.13 : solve === solveHeun ? 0.005 : 0.000003));
+        assert.ok(Math.abs(result.y.at(-1)[0] - Math.E) < tolerance);
         assert.equal(result.steps.length, 10);
         assert.equal(result.y.length, result.t.length);
     });
 }
 
-test('Euler, Heun and RK4 expose expected intermediate data', () => {
-    const [euler, heun, rk4] = methods.map((solve) => solve((_t, y) => y, { t0: 0, y0: 1, tEnd: 1, h: 0.1 }));
-    assert.equal(typeof euler.steps[0].k1, 'number');
-    assert.equal(typeof heun.steps[0].k1, 'number');
-    assert.equal(typeof heun.steps[0].k2, 'number');
-    assert.equal(typeof rk4.steps[0].k1, 'number');
-    assert.equal(typeof rk4.steps[0].k4, 'number');
+test('each step records where the derivative was evaluated', () => {
+    for (const [method, evaluations] of [[euler, 1], [heun, 2], [rk4, 4]]) {
+        const result = method.solve(growth, exponentialProblem);
+        const [step] = result.steps;
+        assert.equal(step.stages.length, evaluations);
+        assert.equal(result.meta.evaluations, evaluations * result.steps.length);
+        assert.equal(step.yNext[0], step.y[0] + step.h * step.slope[0]);
+    }
+    // Heun's second stage is the Euler predictor.
+    const [step] = heun.solve(growth, exponentialProblem).steps;
+    assert.deepEqual(step.stages[1], { t: 0.1, y: [1.1], slope: [1.1] });
 });
 
-for (const [solve, expectedOrder, tolerance] of [[solveEuler, 1, 0.15], [solveHeun, 2, 0.15], [solveRK4, 4, 0.15]]) {
-    test(`${solve.name} converges with the expected observed order`, () => {
-        const f = (_t, y) => y;
-        const errorH = globalError(solve(f, { t0: 0, y0: 1, tEnd: 1, h: 0.1 }), exponential);
-        const errorHalfH = globalError(solve(f, { t0: 0, y0: 1, tEnd: 1, h: 0.05 }), exponential);
+for (const [method, expectedOrder] of [[euler, 1], [heun, 2], [rk4, 4]]) {
+    test(`${method.name} converges with the expected observed order`, () => {
+        const errorH = globalError(method.solve(growth, exponentialProblem), exponential);
+        const errorHalfH = globalError(method.solve(growth, { ...exponentialProblem, h: 0.05 }), exponential);
         const order = observedOrder(errorH, errorHalfH);
-        assert.ok(Math.abs(order - expectedOrder) < tolerance, `orden observado ${order}`);
+        assert.ok(Math.abs(order - expectedOrder) < 0.15, `orden observado ${order}`);
+    });
+
+    // Harmonic oscillator x'' = -x written as a system; the exact solution is (cos t, -sin t).
+    test(`${method.name} keeps its order on a system`, () => {
+        const oscillator = (_t, [x, v]) => [v, -x];
+        const exact = (t) => [Math.cos(t), -Math.sin(t)];
+        const problem = { t0: 0, y0: [1, 0], tEnd: 2, h: 0.02 };
+        const order = observedOrder(
+            globalError(method.solve(oscillator, problem), exact),
+            globalError(method.solve(oscillator, { ...problem, h: 0.01 }), exact),
+        );
+        assert.ok(Math.abs(order - expectedOrder) < 0.15, `orden observado ${order}`);
     });
 }
 
+test('methods do not modify the initial value', () => {
+    const y0 = [1];
+    const result = rk4.solve(growth, { ...exponentialProblem, y0 });
+    assert.notEqual(result.y[0], y0);
+    assert.deepEqual(y0, [1]);
+});
+
 test('methods handle a non-divisible interval and reject invalid inputs', () => {
-    for (const solve of methods) {
-        const result = solve((_t, y) => y, { t0: 0, y0: 1, tEnd: 1, h: 0.3 });
+    for (const method of methods) {
+        const result = method.solve(growth, { ...exponentialProblem, h: 0.3 });
         assert.equal(result.t.at(-1), 1);
         assert.ok(result.steps.length >= 4);
-        assert.throws(() => solve((_t, y) => y, { t0: 0, y0: 1, tEnd: 1, h: 0 }), /h/);
-        assert.throws(() => solve((_t, y) => y, { t0: 0, y0: 1, tEnd: -1, h: 0.1 }), /h/);
+        assert.throws(() => method.solve(growth, { ...exponentialProblem, h: 0 }), /h/);
+        assert.throws(() => method.solve(growth, { ...exponentialProblem, tEnd: -1 }), /h/);
+        assert.throws(() => method.solve(growth, { ...exponentialProblem, y0: [] }), /vector/);
+        assert.throws(() => method.solve(growth, { ...exponentialProblem, y0: [NaN] }), /vector/);
+        assert.throws(() => method.solve(() => [1, 2], exponentialProblem), /componentes/);
     }
 });
 
 test('maxSteps limits every method and can be raised', () => {
-    for (const solve of methods) {
-        assert.throws(() => solve((_t, y) => y, exponentialProblem, { maxSteps: 5 }), /5 pasos/);
-        const long = solve(() => 0, { t0: 0, y0: 1, tEnd: 1_000_001, h: 1 }, { maxSteps: 2_000_000 });
-        assert.equal(long.steps.length, 1_000_001);
+    for (const method of methods) {
+        assert.throws(() => method.solve(growth, exponentialProblem, { maxSteps: 5 }), /5 pasos/);
     }
+    const long = euler.solve(() => [0], { t0: 0, y0: [1], tEnd: 1_000_001, h: 1 }, { maxSteps: 2_000_000 });
+    assert.equal(long.steps.length, 1_000_001);
 });

@@ -1,10 +1,16 @@
-import type { SolveResult } from './methods/types.ts';
+import type { SolveResult, Vec } from './methods/types.ts';
 
-type Exact = (t: number) => number;
+/** A scalar solution may return a plain number. */
+type Exact = (t: number) => number | Vec;
 
+/** Error at every grid point: the largest difference over the components. */
 export function absoluteError(result: SolveResult, exactSolution: Exact): number[] {
     if (!result || !Array.isArray(result.t) || !Array.isArray(result.y)) throw new TypeError('Resultado numérico inválido.');
-    return result.t.map((t, index) => Math.abs(result.y[index]! - exactSolution(t)));
+    return result.t.map((t, index) => {
+        const value = exactSolution(t);
+        const exact = Array.isArray(value) ? value : [value];
+        return Math.max(...result.y[index]!.map((component, k) => Math.abs(component - exact[k]!)));
+    });
 }
 
 export function globalError(result: SolveResult, exactSolution: Exact): number {

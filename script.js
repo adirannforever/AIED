@@ -1,7 +1,5 @@
 import { createExpression } from './src/core/parser/parser.ts';
-import { solveEuler } from './src/core/methods/euler.ts';
-import { solveHeun } from './src/core/methods/heun.ts';
-import { solveRK4 } from './src/core/methods/rk4.ts';
+import { METHODS } from './src/core/methods/registry.ts';
 
 // ==========================================================
 // 1. REFERENCIAS A ELEMENTOS DE LA INTERFAZ
@@ -166,16 +164,16 @@ btnToggleCajon.addEventListener('click', () => {
 // 4. LÓGICA DE RESOLUCIÓN Y GRÁFICAS
 // ==========================================================
 
-function generarGraficaReal(result, nombreMetodo) {
+function generarGraficaReal(tiempos, valores, nombreMetodo) {
     if (chartInstancia) chartInstancia.destroy();
 
     chartInstancia = new Chart(ctxGrafica, {
         type: 'line',
         data: {
-            labels: result.t.map((value) => value.toPrecision(6)),
+            labels: tiempos.map((value) => value.toPrecision(6)),
             datasets: [{
                 label: nombreMetodo,
-                data: result.y,
+                data: valores,
                 borderColor: '#FF0000',
                 backgroundColor: 'rgba(255,0,0,0.1)',
                 borderWidth: 2,
@@ -218,9 +216,10 @@ function resolverProblema() {
 
             const f = createExpression(expression);
             let result;
-            if (moduloActual === 'Euler') result = solveEuler(f, { t0: x0, y0, tEnd: xf, h });
-            else if (moduloActual === 'Heun') result = solveHeun(f, { t0: x0, y0, tEnd: xf, h });
-            else result = solveRK4(f, { t0: x0, y0, tEnd: xf, h });
+            // The form describes a single equation: a system of size 1.
+            const method = METHODS[moduloActual.toLowerCase()];
+            result = method.solve((t, [y]) => [f(t, y)], { t0: x0, y0: [y0], tEnd: xf, h });
+            const values = result.y.map(([value]) => value);
 
             textoConsola.textContent = `${moduloActual}: dy/dt = ${expression}. Intervalo [${x0}, ${xf}], y0 = ${y0}, h = ${h}.`;
             const summary = document.getElementById('result-summary');
@@ -228,7 +227,7 @@ function resolverProblema() {
             const cards = [
                 ['Pasos', String(result.steps.length)],
                 ['Evaluaciones', String(result.meta.evaluations)],
-                ['y(final)', result.y.at(-1).toPrecision(8)]
+                ['y(final)', values.at(-1).toPrecision(8)]
             ];
             for (const [label, value] of cards) {
                 const card = document.createElement('div');
@@ -245,7 +244,7 @@ function resolverProblema() {
             tableBody.replaceChildren();
             result.t.forEach((t, index) => {
                 const row = document.createElement('tr');
-                for (const value of [String(index), t.toPrecision(8), result.y[index].toPrecision(8)]) {
+                for (const value of [String(index), t.toPrecision(8), values[index].toPrecision(8)]) {
                     const cell = document.createElement('td');
                     cell.textContent = value;
                     row.append(cell);
@@ -254,7 +253,7 @@ function resolverProblema() {
             });
 
             cajonGrafica.style.display = 'flex';
-            generarGraficaReal(result, moduloActual);
+            generarGraficaReal(result.t, values, moduloActual);
             temporizadorGrafica = window.setTimeout(() => { cajonGrafica.classList.add('abierto'); }, 100);
             showToast('Cálculo completado correctamente.', 'success');
         } catch (error) {
