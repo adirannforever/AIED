@@ -20,3 +20,15 @@ export function formatError(value: number): string {
     if (value >= 0.001 && value < 1e4) return value.toFixed(4);
     return scientific(value, 1);
 }
+
+/** Times without trailing zeros or binary noise: 0.6000000000000001 is 0.6. */
+export const formatTime = (value: number): string => String(Number(value.toPrecision(8)));
+
+/**
+ * An estimate smaller than double precision can resolve is only rounding
+ * noise, so it is reported as a bound instead of a figure.
+ */
+export function formatEstimate(value: number, result: number): string {
+    const floor = 1e-12 * Math.max(1, Math.abs(result));
+    return value < floor ? `menor que ${formatError(floor)}` : formatError(value);
+}

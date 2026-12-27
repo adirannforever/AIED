@@ -1,4 +1,4 @@
-import { createExpression, ExpressionError, METHODS, type MethodId } from '../core/index.ts';
+import { createExpression, ExpressionError, METHODS, type MethodId, type SolveResult, type Step } from '../core/index.ts';
 import { findExactSolution } from './reference.ts';
 
 /** Text exactly as typed in the form. */
@@ -23,6 +23,35 @@ export interface ExploreResult {
     tEnd: number;
     yEnd: number;
     steps: number;
+    evaluations: number;
+    error: ErrorInfo;
+    methodId: MethodId;
+    /** One row per time, including the initial condition. */
+    rows: Row[];
+    stepData: Step[];
+    /** Curve to compare with: the exact solution, or the same method with h/2. */
+    curve: { kind: 'exact' | 'halved' | 'none'; points: Point[] };
+    comparison: Comparison[];
+}
+
+export interface Point {
+    t: number;
+    y: number;
+}
+
+export interface Row extends Point {
+    index: number;
+    /** Exact value at t, only when the solution is known. */
+    exact?: number;
+    /** Exact or estimated error at t, according to `error.kind`. */
+    error?: number;
+}
+
+export interface Comparison {
+    id: MethodId;
+    name: string;
+    order: number;
+    yEnd: number;
     evaluations: number;
     error: ErrorInfo;
 }
@@ -59,50 +88,96 @@ export function solveExplore(input: ExploreInput, methodId: MethodId): Outcome {
     }
 
     const { t0, y0, tEnd, h } = numbers;
-    const method = METHODS[methodId];
-    const run = (step: number, maxSteps: number) =>
-        method.solve((t, [y]) => [f(t, y!)], { t0, y0: [y0], tEnd, h: step }, { maxSteps });
+    const exact = findExactSolution(input.equation);
+    const run = (id: MethodId, step: number, maxSteps: number): SolveResult =>
+        METHODS[id].solve((t, [y]) => [f(t, y!)], { t0, y0: [y0], tEnd, h: step }, { maxSteps });
 
-    try {
-        const solution = run(h, MAX_STEPS);
+    /** Solves with one method and measures its error. The h/2 run is optional. */
+    function measure(id: MethodId) {
+        const solution = run(id, h, MAX_STEPS);
         const yEnd = solution.y.at(-1)![0]!;
+        const factor = 2 ** METHODS[id].order;
+        const richardson = (coarse: number, fine: number) => (Math.abs(coarse - fine) * factor) / (factor - 1);
 
-        let error: ErrorInfo;
-        const exact = findExactSolution(input.equation);
+        let halved: SolveResult | undefined;
+        let error: ErrorInfo = { kind: 'unknown' };
         if (exact) {
             const reference = exact(tEnd, t0, y0);
             error = { kind: 'exact', value: Math.abs(yEnd - reference), reference };
         } else {
-            error = estimateError(() => run(h / 2, 2 * MAX_STEPS).y.at(-1)![0]!, yEnd, method.order);
+            try {
+                halved = run(id, h / 2, 2 * MAX_STEPS);
+                error = { kind: 'estimate', value: richardson(yEnd, halved.y.at(-1)![0]!) };
+            } catch (problem) {
+                if (!isSolveFailure(problem)) throw problem;
+            }
+        }
+        return { solution, halved, yEnd, error, richardson };
+    }
+
+    try {
+        const { solution, halved, yEnd, error, richardson } = measure(methodId);
+
+        const rows = solution.t.map((t, index): Row => {
+            const y = solution.y[index]![0]!;
+            if (exact) {
+                const value = exact(t, t0, y0);
+                return { index, t, y, exact: value, error: Math.abs(y - value) };
+            }
+            // Every other point of the h/2 run falls on the same time, except after a short last step.
+            const twin = index === solution.t.length - 1 ? halved?.t.length : index * 2 + 1;
+            const fineT = twin === undefined ? undefined : halved?.t[twin - 1];
+            const aligned = fineT !== undefined && Math.abs(fineT - t) <= Math.abs(h) * 1e-6;
+            return aligned ? { index, t, y, error: richardson(y, halved!.y[twin! - 1]![0]!) } : { index, t, y };
+        });
+
+        let curve: ExploreResult['curve'] = { kind: 'none', points: [] };
+        if (exact) {
+            const points = Array.from({ length: 201 }, (_, i) => {
+                const t = t0 + ((tEnd - t0) * i) / 200;
+                return { t, y: exact(t, t0, y0) };
+            });
+            curve = { kind: 'exact', points };
+        } else if (halved) {
+            curve = { kind: 'halved', points: halved.t.map((t, i) => ({ t, y: halved.y[i]![0]! })) };
+        }
+
+        const comparison: Comparison[] = [];
+        for (const method of Object.values(METHODS)) {
+            try {
+                const other = method.id === methodId ? { solution, yEnd, error } : measure(method.id);
+                comparison.push({
+                    id: method.id,
+                    name: method.name,
+                    order: method.order,
+                    yEnd: other.yEnd,
+                    evaluations: other.solution.meta.evaluations,
+                    error: other.error,
+                });
+            } catch (problem) {
+                // A less stable method may diverge where the chosen one does not.
+                if (!isSolveFailure(problem)) throw problem;
+            }
         }
 
         return {
             ok: true,
             result: {
-                method: method.name,
+                method: METHODS[methodId].name,
+                methodId,
                 tEnd,
                 yEnd,
                 steps: solution.steps.length,
                 evaluations: solution.meta.evaluations,
                 error,
+                rows,
+                stepData: solution.steps,
+                curve,
+                comparison,
             },
         };
     } catch (error) {
         if (!isSolveFailure(error)) throw error;
         return { ok: false, message: error.message };
-    }
-}
-
-/**
- * Richardson estimate: halving h divides the error of a method of order p by
- * about 2^p, so the difference between both runs reveals the error of the first.
- */
-function estimateError(solveHalved: () => number, yEnd: number, order: number): ErrorInfo {
-    try {
-        const factor = 2 ** order;
-        return { kind: 'estimate', value: (Math.abs(yEnd - solveHalved()) * factor) / (factor - 1) };
-    } catch (error) {
-        if (!isSolveFailure(error)) throw error;
-        return { kind: 'unknown' };
     }
 }
