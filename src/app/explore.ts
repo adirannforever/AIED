@@ -25,6 +25,8 @@ export interface ExploreResult {
     steps: number;
     evaluations: number;
     error: ErrorInfo;
+    /** The error is large compared with the size of the solution. */
+    unreliable: boolean;
     methodId: MethodId;
     /** One row per time, including the initial condition. */
     rows: Row[];
@@ -62,6 +64,9 @@ export type Outcome =
 
 /** The solver runs on the main thread for now, so keep it short. */
 const MAX_STEPS = 100_000;
+
+/** Above this share of the largest |y|, the figures should not be trusted. */
+const UNRELIABLE = 0.1;
 
 const NUMBER_FIELDS = { t0: 't₀', y0: 'y₀', tEnd: 't final', h: 'el paso h' } as const;
 
@@ -160,6 +165,9 @@ export function solveExplore(input: ExploreInput, methodId: MethodId): Outcome {
             }
         }
 
+        const size = rows.reduce((most, row) => Math.max(most, Math.abs(row.y)), 0) || 1;
+        const unreliable = rows.some((row) => (row.error ?? 0) > UNRELIABLE * size);
+
         return {
             ok: true,
             result: {
@@ -170,6 +178,7 @@ export function solveExplore(input: ExploreInput, methodId: MethodId): Outcome {
                 steps: solution.steps.length,
                 evaluations: solution.meta.evaluations,
                 error,
+                unreliable,
                 rows,
                 stepData: solution.steps,
                 curve,

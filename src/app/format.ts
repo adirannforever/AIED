@@ -28,7 +28,7 @@ export const formatTime = (value: number): string => String(Number(value.toPreci
  * An estimate smaller than double precision can resolve is only rounding
  * noise, so it is reported as a bound instead of a figure.
  */
-export function formatEstimate(value: number, result: number): string {
+export function formatEstimate(value: number, result: number, below = 'menor que'): string {
     const floor = 1e-12 * Math.max(1, Math.abs(result));
-    return value < floor ? `menor que ${formatError(floor)}` : formatError(value);
+    return value < floor ? `${below} ${formatError(floor)}` : formatError(value);
 }
