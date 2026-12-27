@@ -1,0 +1,19 @@
+import js from '@eslint/js';
+import globals from 'globals';
+import tseslint from 'typescript-eslint';
+
+export default tseslint.config(
+    { ignores: ['dist/**'] },
+    js.configs.recommended,
+    ...tseslint.configs.recommended.map((config) => ({ ...config, files: ['**/*.ts'] })),
+    { files: ['script.js'], languageOptions: { globals: { ...globals.browser, Chart: 'readonly' } } },
+    { files: ['tests/**', '*.config.js'], languageOptions: { globals: globals.node } },
+    {
+        // The numerical core must stay independent from the upper layers and the DOM.
+        files: ['src/core/**'],
+        rules: {
+            'no-restricted-imports': ['error', { patterns: ['**/app/**', '**/ui/**'] }],
+            'no-restricted-globals': ['error', 'window', 'document', 'localStorage'],
+        },
+    },
+);

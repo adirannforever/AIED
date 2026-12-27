@@ -94,7 +94,7 @@ export function createExpression(expression) {
     function parseUnary() {
         if (peek().type === '+') { current += 1; return parseUnary(); }
         if (peek().type === '-') {
-            const token = peek(); current += 1;
+            current += 1;
             const node = parseUnary();
             return (x, y, context = {}) => -node(x, y, context);
         }
@@ -145,7 +145,6 @@ export function createExpression(expression) {
         throw new ExpressionError('Se esperaba un número, variable o función.', token.position);
     }
 
-    function consumeIf(type) { return peek().type === type ? consume(type) : null; }
 
     const evaluator = parseExpression();
     if (peek().type !== 'eof') throw new ExpressionError('Contenido inesperado al final de la expresión.', peek().position);

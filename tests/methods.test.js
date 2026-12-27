@@ -1,4 +1,4 @@
-import test from 'node:test';
+import { test } from 'vitest';
 import assert from 'node:assert/strict';
 import { solveEuler } from '../src/core/methods/euler.js';
 import { solveHeun } from '../src/core/methods/heun.js';
