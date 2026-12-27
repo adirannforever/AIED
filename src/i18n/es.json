@@ -1,0 +1,19 @@
+{
+  "app.title": "Interactive ODE Studio",
+  "header.title": "ECUACIONES DIFERENCIALES",
+  "nav.settings": "⚙️ Ajustes y más...",
+  "nav.switch": "🔄 Cambio",
+  "input.title": "Entrada",
+  "input.expression": "Escribe tu EDO aquí...",
+  "parameters.title": "Parámetros del método",
+  "parameters.t0": "Tiempo inicial (t0)",
+  "parameters.tf": "Tiempo final (tf)",
+  "parameters.y0": "Valor inicial (y0)",
+  "parameters.h": "Tamaño de paso (h)",
+  "solve": "RESOLVER",
+  "result.empty": "Los resultados aparecerán aquí después de resolver.",
+  "result.loading": "Calculando aproximación...",
+  "error.emptyExpression": "Ingresa una ecuación como y para resolver y' = y.",
+  "error.invalidParameters": "Completa t0, tf, y0 y h con números válidos.",
+  "success.solved": "Cálculo completado correctamente."
+}
