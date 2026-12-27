@@ -16,3 +16,11 @@
 - Publicación en GitHub Pages.
 
 **Consecuencias.** Hace falta un paso de compilación. El parser actual se reescribe con un AST y los métodos pasan a trabajar con vectores; las pruebas de convergencia existentes deben seguir pasando.
+
+## 002 · Núcleo vectorial con un solo Runge-Kutta (2026-12-27)
+
+**Contexto.** Los modelos (SIR, circuito, órbita) son sistemas, y explicar un paso requiere saber dónde se evaluó f.
+
+**Decisión.** El estado es siempre un vector. Euler, Heun y RK4 son tablas de Butcher sobre un mismo código, y cada paso guarda sus etapas (t, estado y pendiente), no solo las pendientes.
+
+**Consecuencias.** Un método explícito nuevo (punto medio, por ejemplo) es una tabla. Los adaptativos (RK45), multipaso e implícitos necesitarán su propia implementación del mismo contrato.

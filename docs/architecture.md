@@ -43,14 +43,19 @@ El estado siempre es un vector (un escalar es un vector de longitud 1), para que
 type Vec = number[];
 type Derivative = (t: number, y: Vec) => Vec;
 
-interface StepDetail { index: number; t: number; y: Vec; stages: Vec[]; yNext: Vec; }
+interface Stage { t: number; y: Vec; slope: Vec; }   // una evaluación de f
+interface Step { index: number; t: number; tNext: number; h: number;
+                 y: Vec; yNext: Vec; stages: Stage[]; slope: Vec; }
 
 interface Method {
-  id: string;
+  id: 'euler' | 'heun' | 'rk4';
+  name: string;
   order: number;
   solve(f: Derivative, p: { t0: number; y0: Vec; tEnd: number; h: number }): SolveResult;
 }
 ```
+
+Los métodos explícitos comparten una implementación de Runge-Kutta y se definen con su tabla de Butcher.
 
 ## Navegación
 

@@ -34,3 +34,5 @@
 - The parser builds a syntax tree; `toLatex` can render it with substituted values.
 - `Sen` is accepted like `SIN`, and parser errors point at the text as typed.
 - Expressions are limited to 500 characters.
+- Methods work on vectors, so they also solve systems; Euler, Heun and RK4 share one implementation.
+- A solution that overflows now reports an error instead of returning `Infinity`.

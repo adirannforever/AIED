@@ -8,7 +8,7 @@ Una aplicación educativa, correcta y verificable para ver cómo se resuelven ec
 
 ## Stack aprobado
 
-TypeScript estricto, Vite, Svelte 5, gráficas en SVG propio (d3-scale y d3-shape), KaTeX, Web Worker, Vitest, Playwright, ESLint, Prettier y GitHub Pages. Sin backend ni base de datos. El código actual todavía es JavaScript; la migración sigue el orden de `docs/architecture.md`.
+TypeScript estricto, Vite, Svelte 5, gráficas en SVG propio (d3-scale y d3-shape), KaTeX, Web Worker, Vitest, Playwright, ESLint, Prettier y GitHub Pages. Sin backend ni base de datos. El núcleo ya es TypeScript; la interfaz (`script.js`) sigue en JavaScript hasta migrar a Svelte, según `docs/architecture.md`.
 
 ## Reglas de operación
 
@@ -30,7 +30,7 @@ Capas con flujo en un solo sentido: `ui` → `app` → `core`. `core` no importa
 
 ## Calidad
 
-- Antes de cerrar una fase: `typecheck`, `lint` y `test` en verde (hoy existen `lint`, solo de sintaxis, y `test`).
+- Antes de cerrar una fase: `typecheck`, `lint` y `test` en verde (`npm run check` los ejecuta junto con el build).
 - Límites de pasos, errores accionables y resultados sin `NaN`.
 
 ## Reporte al final de cada fase
