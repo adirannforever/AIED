@@ -54,3 +54,11 @@ describe('formatting', () => {
         expect(formatError(0.000061)).toBe('6.1 × 10⁻⁵');
     });
 });
+
+it('reports an equation that stops being finite during the solve', () => {
+    for (const equation of ['y^2', 'ln(t - 1)', '1/t']) {
+        const outcome = solveExplore({ ...base, equation, tEnd: '2', h: '0.01' }, 'rk4');
+        expect(outcome.ok).toBe(false);
+        expect(outcome.message).toBeTruthy();
+    }
+});

@@ -36,6 +36,9 @@ const MAX_STEPS = 100_000;
 
 const NUMBER_FIELDS = { t0: 't₀', y0: 'y₀', tEnd: 't final', h: 'el paso h' } as const;
 
+/** Too many steps, divergence, or f undefined somewhere along the way. */
+const isSolveFailure = (error: unknown): error is Error => error instanceof RangeError || error instanceof ExpressionError;
+
 export function solveExplore(input: ExploreInput, methodId: MethodId): Outcome {
     const numbers = { t0: 0, y0: 0, tEnd: 0, h: 0 };
     for (const field of Object.keys(NUMBER_FIELDS) as (keyof typeof NUMBER_FIELDS)[]) {
@@ -85,7 +88,7 @@ export function solveExplore(input: ExploreInput, methodId: MethodId): Outcome {
             },
         };
     } catch (error) {
-        if (!(error instanceof RangeError)) throw error;
+        if (!isSolveFailure(error)) throw error;
         return { ok: false, message: error.message };
     }
 }
@@ -99,7 +102,7 @@ function estimateError(solveHalved: () => number, yEnd: number, order: number): 
         const factor = 2 ** order;
         return { kind: 'estimate', value: (Math.abs(yEnd - solveHalved()) * factor) / (factor - 1) };
     } catch (error) {
-        if (!(error instanceof RangeError)) throw error;
+        if (!isSolveFailure(error)) throw error;
         return { kind: 'unknown' };
     }
 }
